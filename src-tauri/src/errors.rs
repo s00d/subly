@@ -15,6 +15,10 @@ pub enum AppError {
 
     #[error("entity id missing")]
     EntityIdMissing,
+
+    /// The feature needs Subly Pro. The UI matches the `pro_required:` prefix and opens the paywall.
+    #[error("pro_required:{0}")]
+    ProRequired(crate::license::Feature),
 }
 
 impl serde::Serialize for AppError {

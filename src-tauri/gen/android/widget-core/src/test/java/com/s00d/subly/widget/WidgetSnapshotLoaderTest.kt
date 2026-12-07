@@ -37,6 +37,20 @@ class WidgetSnapshotLoaderTest {
     }
 
     @Test
+    fun lockedSnapshotShowsProCard() {
+        val result = WidgetSnapshotLoader.load(fixture("upcoming_locked.json"))
+        assertNull(result.errorKey)
+        assertTrue(result.locked)
+        assertTrue(result.items.isEmpty())
+    }
+
+    @Test
+    fun snapshotWithoutLockedFieldIsUnlocked() {
+        val result = WidgetSnapshotLoader.load(fixture("upcoming_string_price.json"))
+        assertTrue(!result.locked)
+    }
+
+    @Test
     fun decodeLegacyNumberPrice() {
         val result = WidgetSnapshotLoader.load(fixture("upcoming_legacy_number_price.json"))
         assertNull(result.errorKey)

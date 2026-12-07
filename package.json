@@ -22,7 +22,7 @@
   "dependencies": {
     "@lucide/vue": "^1.14.0",
     "@tailwindcss/vite": "^4.3.0",
-    "@tauri-apps/api": "^2.11.0",
+    "@tauri-apps/api": "^2.13.0",
     "@tauri-apps/plugin-autostart": "~2.5.1",
     "@tauri-apps/plugin-clipboard-manager": "~2.3.2",
     "@tauri-apps/plugin-deep-link": "~2.4.9",
@@ -44,7 +44,7 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "^2.11.1",
+    "@tauri-apps/cli": "^2.13.0",
     "@vitejs/plugin-vue": "^6.0.6",
     "typescript": "~5.9.3",
     "vite": "^8.0.12",

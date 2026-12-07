@@ -82,6 +82,11 @@ private fun WidgetBody(context: Context, compact: Boolean) {
     val tap = GlanceModifier.clickable(open)
 
     when {
+        snapshot.locked -> {
+            Box(modifier = tap.fillMaxSize(), contentAlignment = Alignment.Center) {
+                ProState(context)
+            }
+        }
         snapshot.errorKey != null -> {
             Box(modifier = tap.fillMaxSize(), contentAlignment = Alignment.Center) {
                 ErrorState(context, snapshot.errorKey!!)
@@ -112,6 +117,31 @@ private fun ErrorState(context: Context, errorKey: String) {
         ),
         maxLines = 4,
     )
+}
+
+@Composable
+private fun ProState(context: Context) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            text = context.getString(R.string.widget_pro_title),
+            style = TextStyle(
+                color = SublyWidgetTheme.accentProvider,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold,
+            ),
+            maxLines = 1,
+        )
+        Spacer(GlanceModifier.height(6.dp))
+        Text(
+            text = context.getString(R.string.widget_pro_body),
+            style = TextStyle(
+                color = SublyWidgetTheme.secondaryTextProvider,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Medium,
+            ),
+            maxLines = 4,
+        )
+    }
 }
 
 @Composable

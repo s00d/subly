@@ -10,7 +10,7 @@ use super::{
     KR_SYNC_DROPBOX_APP_SECRET, KR_SYNC_WEBDAV_PASSWORD, MAX_SYNC_PAYLOAD_BYTES,
 };
 use std::sync::OnceLock;
-use tauri::Emitter;
+use tauri::{Emitter, Manager};
 use tokio::sync::Mutex;
 
 /// Serializes network + merge + Redb sync work (IPC and background poll).
@@ -143,6 +143,19 @@ impl SyncDispatchCommand {
         }
     }
 
+    /// Commands that talk to the remote on the user's request: Subly Pro only.
+    /// `CheckRemote` runs on every window focus; without Pro the provider is cleared, so it answers "no update".
+    fn needs_pro(&self) -> bool {
+        matches!(
+            self,
+            SyncDispatchCommand::Enable { .. }
+                | SyncDispatchCommand::OauthFinish { .. }
+                | SyncDispatchCommand::PullRemote
+                | SyncDispatchCommand::PushLocal { .. }
+                | SyncDispatchCommand::SyncNow
+        )
+    }
+
     /// Remote I/O and snapshot merge/push must not overlap (scheduler or UI).
     fn needs_sync_lock(&self) -> bool {
         matches!(
@@ -163,8 +176,9 @@ pub fn ensure_sync_scheduler_started(app: tauri::AppHandle) {
     STARTED.get_or_init(|| {
         tauri::async_runtime::spawn(async move {
             loop {
+                let is_pro = app.state::<crate::license::License>().is_pro();
                 if let Ok(cfg) = load_sync_config() {
-                    if cfg.enabled {
+                    if cfg.enabled && is_pro {
                         // Busy (manual sync holds the lock): wait out the tick. A bare `continue`
                         // skipped the sleep below and spun a runtime worker at 100% CPU.
                         let Ok(_guard) = sync_lock().try_lock() else {
@@ -213,7 +227,15 @@ pub async fn sync_dispatch_internal(
     command: SyncDispatchCommand,
 ) -> Result<SyncDispatchResponse, crate::errors::AppError> {
     let event = command.event_name().to_string();
+    let is_pro = app.state::<crate::license::License>().is_pro();
+    if command.needs_pro() && !is_pro {
+        return Err(crate::errors::AppError::ProRequired(crate::license::Feature::CloudSync));
+    }
     let mut cfg = load_sync_config()?;
+    if !is_pro {
+        // Pro ended: keep the settings, but never touch the remote (the exit flush becomes a no-op).
+        cfg.provider = None;
+    }
     if matches!(command, SyncDispatchCommand::Init) {
         ensure_sync_scheduler_started(app.clone());
     }

@@ -4,6 +4,7 @@ use redb::{Database, ReadableDatabase, TableDefinition};
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, OnceLock};
 mod commands;
+mod license;
 pub mod errors;
 pub(crate) mod keyring_store;
 mod money;
@@ -586,7 +587,16 @@ pub fn run() {
             ai_get_providers,
             ai_test_connection,
             ai_smart_input,
+            license::commands::license_get,
+            license::commands::license_refresh,
+            license::commands::license_restore,
+            license::commands::license_products,
+            license::commands::license_purchase,
+            license::commands::license_manage_subscription_url,
         ]);
+
+    #[cfg(store_iap)]
+    let builder = builder.plugin(tauri_plugin_iap::init());
 
     #[cfg(not(any(target_os = "android", target_os = "ios")))]
     let builder = builder.plugin(tauri_plugin_autostart::Builder::new().build());
@@ -601,6 +611,8 @@ pub fn run() {
                     .map_err(|e| e.to_string())?;
                 redb_set_internal("config:settings".to_string(), settings_blob)?;
             }
+            // Before the app state and widgets: both read the entitlement.
+            app.manage(license::License::for_app(app.handle(), db.clone()));
             app.manage(std::sync::Mutex::new(state::AppStateInner { db, app_data: initial_data }));
             ensure_rates_scheduler_started(app.handle().clone());
             #[cfg(not(any(target_os = "android", target_os = "ios")))]

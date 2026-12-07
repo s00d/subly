@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ProBadge from "@/components/pro/ProBadge.vue";
 import { ref, computed, onMounted, onBeforeUnmount, reactive, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useToast } from "@/composables/useToast";
@@ -319,6 +320,7 @@ async function handleConflictForcePush() {
 
 <template>
   <UiCard :title="t('cloud_sync')" :icon="Cloud" icon-tone="text-primary">
+    <template #actions><ProBadge feature="cloudSync" /></template>
     <p class="text-xs sm:text-sm text-text-muted mb-4">{{ t("cloud_sync_desc") }}</p>
 
     <div

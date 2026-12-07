@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ProBadge from "@/components/pro/ProBadge.vue";
 import { ref, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
 import { useToast } from "@/composables/useToast";
@@ -99,6 +100,7 @@ async function testTelegram() {
 
 <template>
   <UiCard :title="t('telegram_notifications')">
+    <template #actions><ProBadge feature="telegram" /></template>
     <div class="space-y-3">
       <AppToggle v-model="enabled" :label="t('telegram_enabled')" :description="t('telegram_enabled_info')" />
       <div>

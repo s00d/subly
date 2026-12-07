@@ -305,7 +305,10 @@ pub fn ai_get_providers() -> Result<Vec<AiProviderMetaDto>, AppError> {
 }
 
 #[tauri::command]
-pub async fn ai_test_connection() -> Result<AiTestResultDto, AppError> {
+pub async fn ai_test_connection(
+    license: tauri::State<'_, crate::license::License>,
+) -> Result<AiTestResultDto, AppError> {
+    license.require(crate::license::Feature::AiInput)?;
     let started = Instant::now();
     let model = load_active_provider().map(|p| p.model).unwrap_or_default();
 

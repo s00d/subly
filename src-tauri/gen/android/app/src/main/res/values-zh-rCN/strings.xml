@@ -9,4 +9,6 @@
     <string name="widget_date_today">今天</string>
     <string name="widget_date_tomorrow">明天</string>
     <string name="widget_more_count">另有 %d 项</string>
+    <string name="widget_pro_title">Subly Pro</string>
+    <string name="widget_pro_body">小组件是 Subly Pro 的功能。轻点打开 Subly。</string>
 </resources>

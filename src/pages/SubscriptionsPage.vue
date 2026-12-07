@@ -40,6 +40,7 @@ import { useSubscriptionsStore } from "@/stores/subscriptionsStore";
 import { ui, avatarTone, button } from "@/lib/tv";
 import { formatErrorForToast } from "@/utils/formatError";
 import { useAiConfigStore } from "@/stores/aiConfigStore";
+import { useLicenseStore } from "@/stores/licenseStore";
 
 const route = useRoute();
 const vueRouter = useRouter();
@@ -52,6 +53,14 @@ const { copyToClipboard } = useClipboard();
 const showFilters = ref(false);
 const metaStore = useAppMetaStore();
 const subscriptionsStore = useSubscriptionsStore();
+const license = useLicenseStore();
+const { isPro: licenseIsPro, storeBuild: licenseStoreBuild, freeLimit } = storeToRefs(license);
+/** Free tier: active count vs limit. Only known when the list is unfiltered (else the backend gate decides). */
+const freeActiveCount = computed(() =>
+  licenseStoreBuild.value && !licenseIsPro.value && activeFilterCount.value === 0
+    ? subscriptions.value.filter((s) => !s.inactive).length
+    : null,
+);
 const { initialListLoaded } = storeToRefs(subscriptionsStore);
 const metaRefs = storeToRefs(metaStore);
 const settings = computed(() => metaRefs.settings.value);
@@ -596,6 +605,10 @@ const subscriptionFormLookupData = computed(() => {
 
 // Actions
 function openAdd() {
+  if (freeActiveCount.value !== null && freeActiveCount.value >= freeLimit.value) {
+    license.openPaywall("unlimitedSubscriptions");
+    return;
+  }
   editingSub.value = null;
   showForm.value = true;
 }
@@ -864,6 +877,14 @@ async function loadInitial() {
         <div class="flex items-center gap-1.5 text-xs text-text-muted">
           <CircleDollarSign :size="14" />
           <span>{{ t('subscriptions_count', { n: filteredSubscriptions.length }, filteredSubscriptions.length) }}</span>
+          <button
+            v-if="freeActiveCount !== null"
+            type="button"
+            class="ml-1 rounded-full bg-warning/15 px-2 py-0.5 text-[11px] font-semibold text-warning hover:bg-warning/25"
+            @click="license.openPaywall('unlimitedSubscriptions')"
+          >
+            {{ t('pro_free_count', { n: freeActiveCount, limit: freeLimit }) }}
+          </button>
         </div>
         <div class="text-xl font-semibold text-text-primary tabular-nums tracking-[-0.02em]">
           {{ fmt(totalSubscriptionsAmount, subscriptionsSummaryCurrencyId) }}

@@ -14,6 +14,8 @@ import {
 } from "@lucide/vue";
 
 import AppearanceSection from "@/components/settings/AppearanceSection.vue";
+import ProSection from "@/components/settings/ProSection.vue";
+import { useLicenseStore } from "@/stores/licenseStore";
 import BudgetNotificationsSection from "@/components/settings/BudgetNotificationsSection.vue";
 
 const CategoriesSection = defineAsyncComponent(() => import("@/components/settings/CategoriesSection.vue"));
@@ -37,6 +39,7 @@ const metaStore = useAppMetaStore();
 const catalogsUsageStore = useCatalogsUsageStore();
 const { settings, categories, currencies, paymentMethods, household, tags } = storeToRefs(metaStore);
 const { usage: catalogsUsage } = storeToRefs(catalogsUsageStore);
+const { storeBuild } = storeToRefs(useLicenseStore());
 onMounted(async () => {
   await metaStore.ensureLoaded();
 });
@@ -126,6 +129,7 @@ const slots = tabsTv();
     <div :class="slots.body()">
       <template v-if="ready">
         <template v-if="activeTab === 'appearance'">
+          <ProSection v-if="storeBuild" />
           <AppearanceSection :lookupSettings="settings!" />
         </template>
 

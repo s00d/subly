@@ -9,4 +9,6 @@
     <string name="widget_date_today">Сегодня</string>
     <string name="widget_date_tomorrow">Завтра</string>
     <string name="widget_more_count">ещё %d</string>
+    <string name="widget_pro_title">Subly Pro</string>
+    <string name="widget_pro_body">Виджеты входят в Subly Pro. Нажмите, чтобы открыть Subly.</string>
 </resources>

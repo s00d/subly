@@ -50,6 +50,7 @@ enum Route {
 
 #[tauri::command]
 pub async fn ai_smart_input(
+    license: State<'_, crate::license::License>,
     state: State<'_, AppState>,
     surface: String,
     text: String,
@@ -58,6 +59,7 @@ pub async fn ai_smart_input(
     locale: Option<String>,
     on_progress: Channel<StatementImportProgress>,
 ) -> Result<AiSmartResultDto, AppError> {
+    license.require(crate::license::Feature::AiInput)?;
     let surface = parse_surface(&surface)?;
     let trimmed_text = text.trim().to_string();
     let has_text = !trimmed_text.is_empty();

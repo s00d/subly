@@ -9,4 +9,6 @@
     <string name="widget_date_today">Bugün</string>
     <string name="widget_date_tomorrow">Yarın</string>
     <string name="widget_more_count">+%d daha</string>
+    <string name="widget_pro_title">Subly Pro</string>
+    <string name="widget_pro_body">Widget\'lar Subly Pro\'nun parçasıdır. Subly\'yi açmak için dokunun.</string>
 </resources>

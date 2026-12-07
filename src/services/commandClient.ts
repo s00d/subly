@@ -81,10 +81,24 @@ function normalizeInvokeError(command: string, error: unknown): CommandError {
   return new CommandError(command, `Command '${command}' failed`, error);
 }
 
+/** Backend `AppError::ProRequired(feature)` serializes as `pro_required:<feature>`. */
+export const PRO_REQUIRED_PREFIX = "pro_required:";
+
+let proRequiredHandler: ((feature: string) => void) | null = null;
+
+/** The license store registers here: any command refused for lack of Subly Pro opens the paywall. */
+export function setProRequiredHandler(fn: (feature: string) => void): void {
+  proRequiredHandler = fn;
+}
+
 export async function callCommand<T>(command: string, args?: Record<string, unknown>): Promise<T> {
   try {
     return await invoke<T>(command, args);
   } catch (error) {
-    throw normalizeInvokeError(command, error);
+    const err = normalizeInvokeError(command, error);
+    if (err.message.startsWith(PRO_REQUIRED_PREFIX)) {
+      proRequiredHandler?.(err.message.slice(PRO_REQUIRED_PREFIX.length));
+    }
+    throw err;
   }
 }

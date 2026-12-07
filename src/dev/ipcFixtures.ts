@@ -47,6 +47,18 @@ export async function installIpcMock(): Promise<void> {
     if (q.has("theme")) patched.darkTheme = q.get("theme") === "dark" ? 1 : 0;
     exact.set(settingsKey, patched);
   }
+  // `?pro=free` — free store build (paywall, Pro badges, free limit) with sample offers.
+  if (q.get("pro") === "free") {
+    exact.set(argsKey("license_get", {}), {
+      tier: "free", source: "store", plan: null, productId: null, autoRenewing: null, expiresAt: null,
+      verifiedAt: null, pending: false, storeAvailable: true, freeSubscriptionLimit: 4,
+    });
+    exact.set(argsKey("license_products", {}), [
+      { plan: "monthly", productId: "subly_pro", formattedPrice: "$0.99", billingPeriod: "P1M", trialDays: null },
+      { plan: "yearly", productId: "subly_pro", formattedPrice: "$6.99", billingPeriod: "P1Y", trialDays: 7 },
+      { plan: "lifetime", productId: "subly_pro_lifetime", formattedPrice: "$14.99", billingPeriod: null, trialDays: null },
+    ]);
+  }
   mockWindows("main");
   mockIPC(
     (cmd, args) => {

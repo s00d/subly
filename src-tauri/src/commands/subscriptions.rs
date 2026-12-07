@@ -752,6 +752,35 @@ pub(crate) fn collect_upcoming_subscription_docs_for_widget(
     Ok(rows)
 }
 
+/// New active subscription, or an inactive one turned active.
+fn adds_active_subscription(existing: Option<&SubscriptionDoc>, next: &SubscriptionDoc) -> bool {
+    !next.inactive && existing.map_or(true, |e| e.inactive)
+}
+
+/// Free users keep at most `FREE_SUBSCRIPTION_LIMIT` active subscriptions. Only a change that adds an
+/// active one (new, or reactivated) is checked; edits and deletes never are, so data over the limit stays usable.
+fn require_active_slot(
+    app: &tauri::AppHandle,
+    guard: &crate::state::AppStateInner,
+    existing: Option<&SubscriptionDoc>,
+    next: &SubscriptionDoc,
+) -> Result<(), crate::errors::AppError> {
+    if !adds_active_subscription(existing, next) {
+        return Ok(());
+    }
+    use tauri::Manager;
+    let license = app.state::<crate::license::License>();
+    if license.is_pro() {
+        return Ok(());
+    }
+    let active = guard
+        .table_list_typed::<SubscriptionDoc>(EntityTable::Subscriptions)?
+        .iter()
+        .filter(|s| !s.inactive && s.id != next.id)
+        .count();
+    license.require_subscription_slot(active)
+}
+
 #[tauri::command]
 pub fn subscriptions_insert(app: tauri::AppHandle, state: State<'_, AppState>, mut subscription: SubscriptionInputDto) -> Result<(), crate::errors::AppError> {
     subscription.validate()?;
@@ -760,6 +789,7 @@ pub fn subscriptions_insert(app: tauri::AppHandle, state: State<'_, AppState>, m
     let sub_id = subscription.id.clone();
     let mut guard = state.lock().map_err(|_| crate::errors::AppError::StateLockPoisoned)?;
     let existing = guard.table_get_by_id_typed::<SubscriptionDoc>(EntityTable::Subscriptions, &subscription.id)?;
+    require_active_slot(&app, &guard, existing.as_ref(), &subscription)?;
     let subscription = keep_notify_marker(subscription, existing.as_ref());
     guard.table_upsert_typed(EntityTable::Subscriptions, &subscription, &subscription.id)?;
     sync_subscription_payment_record_index(&mut guard, existing.as_ref(), Some(&subscription))?;
@@ -778,6 +808,7 @@ pub fn subscriptions_upsert(app: tauri::AppHandle, state: State<'_, AppState>, m
     let sub_id = subscription.id.clone();
     let mut guard = state.lock().map_err(|_| crate::errors::AppError::StateLockPoisoned)?;
     let existing = guard.table_get_by_id_typed::<SubscriptionDoc>(EntityTable::Subscriptions, &subscription.id)?;
+    require_active_slot(&app, &guard, existing.as_ref(), &subscription)?;
     let subscription = keep_notify_marker(subscription, existing.as_ref());
     guard.table_upsert_typed(EntityTable::Subscriptions, &subscription, &subscription.id)?;
     sync_subscription_payment_record_index(&mut guard, existing.as_ref(), Some(&subscription))?;
@@ -796,6 +827,7 @@ pub fn subscriptions_update(app: tauri::AppHandle, state: State<'_, AppState>, m
     let sub_id = subscription.id.clone();
     let mut guard = state.lock().map_err(|_| crate::errors::AppError::StateLockPoisoned)?;
     let existing = guard.table_get_by_id_typed::<SubscriptionDoc>(EntityTable::Subscriptions, &subscription.id)?;
+    require_active_slot(&app, &guard, existing.as_ref(), &subscription)?;
     let subscription = keep_notify_marker(subscription, existing.as_ref());
     guard.table_upsert_typed(EntityTable::Subscriptions, &subscription, &subscription.id)?;
     sync_subscription_payment_record_index(&mut guard, existing.as_ref(), Some(&subscription))?;
@@ -1240,5 +1272,25 @@ mod tests {
                 .expect("read cleared")
                 .is_none()
         );
+    }
+}
+
+#[cfg(test)]
+mod pro_slot_tests {
+    use super::*;
+
+    fn sub(inactive: bool) -> SubscriptionDoc {
+        let mut s = crate::test_support::doc_with_restart_sensitive_fields().unwrap().subscriptions.remove(0);
+        s.inactive = inactive;
+        s
+    }
+
+    #[test]
+    fn only_new_or_reactivated_active_subscriptions_take_a_slot() {
+        assert!(adds_active_subscription(None, &sub(false)));
+        assert!(!adds_active_subscription(None, &sub(true)));
+        assert!(adds_active_subscription(Some(&sub(true)), &sub(false)));
+        assert!(!adds_active_subscription(Some(&sub(false)), &sub(false)), "editing an active one is free");
+        assert!(!adds_active_subscription(Some(&sub(false)), &sub(true)), "deactivating is free");
     }
 }

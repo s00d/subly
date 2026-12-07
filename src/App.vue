@@ -34,6 +34,8 @@ import { useCatalogsUsageStore } from "@/stores/catalogsUsageStore";
 import { useNowStore } from "@/stores/nowStore";
 import AppLayout from "@/components/layout/AppLayout.vue";
 import Modal from "@/components/ui/Modal.vue";
+import ProPaywall from "@/components/pro/ProPaywall.vue";
+import { useLicenseStore } from "@/stores/licenseStore";
 import { importFromSubly } from "@/services/exportClient";
 import { formatErrorForToast } from "@/utils/formatError";
 
@@ -256,6 +258,7 @@ async function handleOAuthUrls(urls: string[]) {
 onMounted(async () => {
   isLoading.value = true;
   nowStore.ensureStarted();
+  void useLicenseStore().start();
   await metaStore.ensureLoaded();
   if (!settings.value) {
     await finishBoot();
@@ -483,4 +486,5 @@ if (typeof window !== "undefined") {
       </button>
     </template>
   </Modal>
+  <ProPaywall />
 </template>

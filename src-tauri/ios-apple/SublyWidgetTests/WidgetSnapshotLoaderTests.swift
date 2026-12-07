@@ -24,6 +24,17 @@ final class WidgetSnapshotLoaderTests: XCTestCase {
         XCTAssertEqual(item.iconFile, "icons/sub-widget-fixture-1.png")
     }
 
+    func testLockedSnapshotShowsProMessage() {
+        let result = WidgetSnapshotLoader.load(from: fixtureURL("upcoming_locked.json"))
+        XCTAssertEqual(result.errorKey, .proLocked)
+        XCTAssertTrue(result.items.isEmpty)
+    }
+
+    func testSnapshotWithoutLockedFieldIsUnlocked() {
+        let result = WidgetSnapshotLoader.load(from: fixtureURL("upcoming_string_price.json"))
+        XCTAssertNil(result.errorKey)
+    }
+
     func testDecodeLegacyNumberPrice() throws {
         let url = fixtureURL("upcoming_legacy_number_price.json")
         let result = WidgetSnapshotLoader.load(from: url)

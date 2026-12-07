@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ProBadge from "@/components/pro/ProBadge.vue";
 import { computed, onMounted, ref, watch } from "vue";
 import { storeToRefs } from "pinia";
 import { useI18n } from "vue-i18n";
@@ -336,6 +337,7 @@ const s = tv({
 
 <template>
   <UiCard :title="t('ai_section_title')" :icon="Sparkles" icon-tone="text-primary">
+    <template #actions><ProBadge feature="aiInput" /></template>
     <p :class="s.desc()">{{ t("ai_section_desc") }}</p>
 
     <!-- Master toggle -->

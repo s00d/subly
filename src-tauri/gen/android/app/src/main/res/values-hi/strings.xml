@@ -9,4 +9,6 @@
     <string name="widget_date_today">आज</string>
     <string name="widget_date_tomorrow">कल</string>
     <string name="widget_more_count">+%d और</string>
+    <string name="widget_pro_title">Subly Pro</string>
+    <string name="widget_pro_body">विजेट Subly Pro का हिस्सा हैं। Subly खोलने के लिए टैप करें।</string>
 </resources>

@@ -8,3 +8,4 @@
 "widget_date_today" = "今天";
 "widget_date_tomorrow" = "明天";
 "widget_more_count" = "另有 %d 项";
+"widget_pro_locked" = "小组件是 Subly Pro 的功能。轻点打开 Subly。";

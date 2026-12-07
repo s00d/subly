@@ -8,3 +8,4 @@
 "widget_date_today" = "오늘";
 "widget_date_tomorrow" = "내일";
 "widget_more_count" = "외 %d건";
+"widget_pro_locked" = "위젯은 Subly Pro 기능입니다. 탭하여 Subly를 여세요.";

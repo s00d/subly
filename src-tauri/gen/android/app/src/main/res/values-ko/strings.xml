@@ -9,4 +9,6 @@
     <string name="widget_date_today">오늘</string>
     <string name="widget_date_tomorrow">내일</string>
     <string name="widget_more_count">외 %d건</string>
+    <string name="widget_pro_title">Subly Pro</string>
+    <string name="widget_pro_body">위젯은 Subly Pro 기능입니다. 탭하여 Subly를 여세요.</string>
 </resources>

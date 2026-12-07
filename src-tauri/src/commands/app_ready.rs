@@ -15,5 +15,21 @@ pub async fn app_ready(app: tauri::AppHandle) -> Result<(), AppError> {
     #[cfg(any(target_os = "ios", target_os = "android"))]
     crate::widget_snapshot::export_widget_snapshot_from_app(&app);
 
+    // Re-check Subly Pro with the store in the background (Play Billing connects asynchronously,
+    // so a first failure is retried once a few seconds later).
+    let handle = app.clone();
+    tauri::async_runtime::spawn(async move {
+        let license = handle.state::<crate::license::License>();
+        if license.entitlement().source == crate::license::EntitlementSource::PaidPlatform {
+            return;
+        }
+        let before = license.entitlement().verified_at;
+        let _ = license.refresh().await;
+        if license.entitlement().verified_at == before {
+            tokio::time::sleep(std::time::Duration::from_secs(3)).await;
+            let _ = license.refresh().await;
+        }
+    });
+
     Ok(())
 }

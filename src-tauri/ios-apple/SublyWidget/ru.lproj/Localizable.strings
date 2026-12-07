@@ -8,3 +8,4 @@
 "widget_date_today" = "Сегодня";
 "widget_date_tomorrow" = "Завтра";
 "widget_more_count" = "ещё %d";
+"widget_pro_locked" = "Виджеты входят в Subly Pro. Нажмите, чтобы открыть Subly.";

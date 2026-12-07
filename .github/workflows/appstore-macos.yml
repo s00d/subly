@@ -77,7 +77,7 @@ jobs:
       - name: Build macOS app bundle (MAS config)
         env:
           APPLE_SIGNING_IDENTITY: ${{ env.MAS_APP_SIGNING_IDENTITY }}
-        run: env -u APPLE_API_KEY -u APPLE_API_ISSUER -u APPLE_API_KEY_PATH pnpm tauri build --bundles app --target universal-apple-darwin --config src-tauri/tauri.appstore.conf.json
+        run: env -u APPLE_API_KEY -u APPLE_API_ISSUER -u APPLE_API_KEY_PATH pnpm tauri build --bundles app --target universal-apple-darwin --config src-tauri/tauri.appstore.conf.json --features store-iap
 
       - name: Build signed PKG
         run: |

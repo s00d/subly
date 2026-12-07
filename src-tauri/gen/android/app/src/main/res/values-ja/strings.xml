@@ -9,4 +9,6 @@
     <string name="widget_date_today">今日</string>
     <string name="widget_date_tomorrow">明日</string>
     <string name="widget_more_count">他 %d 件</string>
+    <string name="widget_pro_title">Subly Pro</string>
+    <string name="widget_pro_body">ウィジェットは Subly Pro の機能です。タップして Subly を開きます。</string>
 </resources>

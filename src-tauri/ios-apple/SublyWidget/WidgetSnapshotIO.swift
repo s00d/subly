@@ -65,12 +65,15 @@ struct WidgetSnapshotItem: Decodable, Equatable {
 struct WidgetSnapshotFile: Decodable, Equatable {
     let updatedAt: String?
     let items: [WidgetSnapshotItem]
+    /// No Subly Pro: the widget shows the Pro message (older snapshots have no field = unlocked).
+    let locked: Bool?
 }
 
 enum WidgetSnapshotErrorKey: String, Equatable {
     case noGroup = "widget_err_no_group"
     case openApp = "widget_err_open_app"
     case badData = "widget_err_bad_data"
+    case proLocked = "widget_pro_locked"
 }
 
 struct WidgetSnapshotLoadResult: Equatable {
@@ -105,6 +108,9 @@ enum WidgetSnapshotLoader {
         let dec = JSONDecoder()
         guard let file = try? dec.decode(WidgetSnapshotFile.self, from: data) else {
             return WidgetSnapshotLoadResult(items: [], errorKey: .badData)
+        }
+        if file.locked == true {
+            return WidgetSnapshotLoadResult(items: [], errorKey: .proLocked)
         }
         return WidgetSnapshotLoadResult(items: file.items, errorKey: nil)
     }

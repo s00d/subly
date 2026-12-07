@@ -796,7 +796,12 @@ async fn notifications_run_check(
         emit_local_notification_digest(&app, digest_items);
     }
 
-    if let (Some((token, chat_id, proxy)), jobs) = telegram_jobs {
+    // Telegram is Subly Pro: when Pro ends the settings stay, sends stop.
+    let telegram_allowed = {
+        use tauri::Manager;
+        app.state::<crate::license::License>().is_pro()
+    };
+    if let (Some((token, chat_id, proxy)), jobs, true) = (telegram_jobs.0, telegram_jobs.1, telegram_allowed) {
         for message in jobs {
             let _ = send_telegram_message(&token, &chat_id, &message, proxy.as_deref()).await;
         }
@@ -857,6 +862,10 @@ async fn notifications_dispatch(
     };
 
     let telegram_ok = if do_telegram {
+        {
+            use tauri::Manager;
+            app.state::<crate::license::License>().require(crate::license::Feature::Telegram)?;
+        }
         let fallback = {
             let guard = state.lock().map_err(|_| crate::errors::AppError::StateLockPoisoned)?;
             let data: NotificationConfigDto = load_notification_config(&guard)?;

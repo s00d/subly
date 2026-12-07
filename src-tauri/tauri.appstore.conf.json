@@ -1,4 +1,5 @@
 {
+  "identifier": "com.s00d.subly.app",
   "bundle": {
     "category": "Utility",
     "macOS": {

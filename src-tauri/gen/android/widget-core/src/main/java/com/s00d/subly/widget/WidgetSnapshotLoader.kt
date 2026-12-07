@@ -26,6 +26,8 @@ data class WidgetSnapshotItem(
 data class LoadedSnapshot(
     val items: List<WidgetSnapshotItem>,
     val errorKey: String?,
+    /** No Subly Pro: the widget shows the Pro card (older snapshots have no field = unlocked). */
+    val locked: Boolean = false,
 )
 
 object WidgetSnapshotLoader {
@@ -68,7 +70,7 @@ object WidgetSnapshotLoader {
                 add(parseItem(o))
             }
         }
-        return LoadedSnapshot(items, null)
+        return LoadedSnapshot(items, null, locked = root.optBoolean("locked", false))
     }
 
     private fun parseItem(o: JSONObject): WidgetSnapshotItem {

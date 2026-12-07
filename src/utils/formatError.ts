@@ -1,4 +1,4 @@
-import { CommandError } from "@/services/commandClient";
+import { CommandError, PRO_REQUIRED_PREFIX } from "@/services/commandClient";
 
 type TFn = (key: string, values?: Record<string, string | number>) => string;
 
@@ -7,6 +7,7 @@ type TFn = (key: string, values?: Record<string, string | number>) => string;
  */
 export function formatErrorForToast(err: unknown, t: TFn): string {
   const mapKnown = (m: string): string => {
+    if (m.startsWith(PRO_REQUIRED_PREFIX)) return t("pro_required_toast");
     if (
       m === "sync_icloud_unavailable" ||
       m === "sync_icloud_not_signed_in" ||

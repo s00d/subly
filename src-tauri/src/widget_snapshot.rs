@@ -55,14 +55,21 @@ mod shared {
         #[serde(rename = "updatedAt")]
         pub updated_at: String,
         pub items: Vec<WidgetUpcomingItem>,
+        /// Widgets are Subly Pro: when `true` the widget shows the Pro card and `items` is empty.
+        pub locked: bool,
     }
 
     pub struct SnapshotJob {
         pub subs: Vec<SubscriptionDoc>,
         pub code_by_id: HashMap<String, String>,
+        pub locked: bool,
     }
 
-    pub fn collect_job(inner: &AppStateInner) -> Result<SnapshotJob, crate::errors::AppError> {
+    /// `locked` (no Subly Pro): no subscription data leaves the app for the widget.
+    pub fn collect_job(inner: &AppStateInner, locked: bool) -> Result<SnapshotJob, crate::errors::AppError> {
+        if locked {
+            return Ok(SnapshotJob { subs: Vec::new(), code_by_id: HashMap::new(), locked: true });
+        }
         let subs = collect_upcoming_subscription_docs_for_widget(inner)?;
         let currencies: Vec<CurrencyDoc> = inner.table_list_typed(EntityTable::Currencies)?;
         let code_by_id: HashMap<String, String> = currencies
@@ -73,7 +80,14 @@ mod shared {
                 (c.id, iso.to_string())
             })
             .collect();
-        Ok(SnapshotJob { subs, code_by_id })
+        Ok(SnapshotJob { subs, code_by_id, locked: false })
+    }
+
+    /// Widgets need Subly Pro (store builds); other builds are always Pro.
+    #[cfg(any(target_os = "ios", target_os = "android"))]
+    pub fn widgets_locked(app: &tauri::AppHandle) -> bool {
+        use tauri::Manager;
+        app.try_state::<crate::license::License>().is_some_and(|l| !l.is_pro())
     }
 
     fn data_uri_header_is_svg(data_uri: &str) -> bool {
@@ -254,6 +268,7 @@ mod shared {
         let snapshot = WidgetSnapshot {
             updated_at: chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Secs, true),
             items,
+            locked: job.locked,
         };
 
         let path = widget_dir.join(UPCOMING_FILE);
@@ -300,8 +315,9 @@ mod shared {
                 let Some(state) = app_handle.try_state::<crate::AppState>() else {
                     break;
                 };
+                let locked = widgets_locked(&app_handle);
                 let Ok(guard) = state.lock() else { break };
-                match collect_job(&guard) {
+                match collect_job(&guard, locked) {
                     Ok(fresh) => job = fresh,
                     Err(e) => {
                         eprintln!("[subly][widget] refresh collect failed: {}", e);
@@ -544,8 +560,9 @@ pub fn export_widget_snapshot_from_app(app: &tauri::AppHandle) {
         let Some(state) = app.try_state::<crate::AppState>() else {
             return;
         };
+        let locked = shared::widgets_locked(app);
         let job = match state.lock() {
-            Ok(guard) => match shared::collect_job(&guard) {
+            Ok(guard) => match shared::collect_job(&guard, locked) {
                 Ok(j) => j,
                 Err(e) => {
                     eprintln!("[subly][widget] collect failed: {}", e);
@@ -619,6 +636,7 @@ mod tests {
         SnapshotJob {
             subs: vec![sub],
             code_by_id: HashMap::from([(currency_id, "USD".to_string())]),
+            locked: false,
         }
     }
 
@@ -778,11 +796,24 @@ mod tests {
     }
 
     #[test]
+    fn locked_job_carries_no_subscription_data() {
+        let (dir, inner) = state_with_subscriptions(vec![subscription_with_next_in_days("one", 7, false)]);
+        let job = shared::collect_job(&inner, true).expect("collect_job");
+        assert!(job.locked && job.subs.is_empty() && job.code_by_id.is_empty());
+        let widget_dir = dir.path().join("widget-locked");
+        shared::write_snapshot(&widget_dir, &job).expect("write");
+        let raw = std::fs::read_to_string(widget_dir.join("upcoming.json")).expect("read");
+        let v: serde_json::Value = serde_json::from_str(&raw).expect("json");
+        assert_eq!(v["locked"], serde_json::Value::Bool(true));
+        assert_eq!(v["items"].as_array().map(|a| a.len()), Some(0));
+    }
+
+    #[test]
     fn collect_job_builds_currency_codes() {
         let (_dir, inner) = state_with_subscriptions(vec![subscription_with_next_in_days(
             "one", 7, false,
         )]);
-        let job = shared::collect_job(&inner).expect("collect_job");
+        let job = shared::collect_job(&inner, false).expect("collect_job");
         assert!(!job.subs.is_empty());
         assert!(
             job.code_by_id.values().any(|c| !c.is_empty()),
