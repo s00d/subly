@@ -729,6 +729,7 @@
   "pro_status_free": "無料プラン：有効なサブスクは{limit}件まで。",
   "pro_status_active": "Subly Proは有効です：{plan}。",
   "pro_status_active_unknown": "Subly Proは有効です。",
+  "pro_status_legacy": "Subly Pro はずっとご利用いただけます。無料化の前に Subly をご購入いただきありがとうございます。",
   "pro_status_offline": "オフラインで確認済み。オンライン時に再確認します。",
   "pro_reason_unlimitedSubscriptions": "無料プランでは有効なサブスクは{limit}件までです。Proなら無制限。",
   "pro_reason_cloudSync": "クラウド同期はSubly Proの機能です。",

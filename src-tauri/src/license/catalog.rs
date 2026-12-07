@@ -21,12 +21,14 @@ pub enum Store {
     AppStore,
 }
 
-pub const LIFETIME_PRODUCT_ID: &str = "subly_pro_lifetime";
+pub const PLAY_LIFETIME_ID: &str = "subly_pro_lifetime";
 pub const PLAY_SUBSCRIPTION_ID: &str = "subly_pro";
 pub const PLAY_BASE_MONTHLY: &str = "monthly";
 pub const PLAY_BASE_YEARLY: &str = "yearly";
-pub const APPLE_MONTHLY_ID: &str = "subly_pro_monthly";
-pub const APPLE_YEARLY_ID: &str = "subly_pro_yearly";
+// App Store product ids are unique per developer account; `subly_pro_*` belong to an unreleased app.
+pub const APPLE_LIFETIME_ID: &str = "com.s00d.subly.pro.lifetime";
+pub const APPLE_MONTHLY_ID: &str = "com.s00d.subly.pro.monthly";
+pub const APPLE_YEARLY_ID: &str = "com.s00d.subly.pro.yearly";
 
 pub const PRODUCT_TYPE_SUBS: &str = "subs";
 pub const PRODUCT_TYPE_INAPP: &str = "inapp";
@@ -38,6 +40,13 @@ impl Store {
             Store::Play
         } else {
             Store::AppStore
+        }
+    }
+
+    pub fn lifetime_product_id(self) -> &'static str {
+        match self {
+            Store::Play => PLAY_LIFETIME_ID,
+            Store::AppStore => APPLE_LIFETIME_ID,
         }
     }
 
@@ -111,8 +120,13 @@ mod tests {
     #[test]
     fn product_ids_per_store() {
         assert_eq!(Store::Play.subscription_product_ids(), &["subly_pro"]);
-        assert_eq!(Store::AppStore.subscription_product_ids(), &["subly_pro_monthly", "subly_pro_yearly"]);
-        assert_eq!(Store::AppStore.plan_of_subscription_product("subly_pro_monthly"), Some(Plan::Monthly));
+        assert_eq!(
+            Store::AppStore.subscription_product_ids(),
+            &["com.s00d.subly.pro.monthly", "com.s00d.subly.pro.yearly"]
+        );
+        assert_eq!(Store::AppStore.plan_of_subscription_product("com.s00d.subly.pro.monthly"), Some(Plan::Monthly));
+        assert_eq!(Store::Play.lifetime_product_id(), "subly_pro_lifetime");
+        assert_eq!(Store::AppStore.lifetime_product_id(), "com.s00d.subly.pro.lifetime");
         assert_eq!(Store::Play.plan_of_subscription_product("subly_pro"), None);
     }
 

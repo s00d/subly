@@ -5,7 +5,7 @@
   <key>com.apple.security.app-sandbox</key>
   <true/>
   <key>com.apple.application-identifier</key>
-  <string>R6VC7JTLE8.com.s00d.subly.tracker</string>
+  <string>R6VC7JTLE8.com.s00d.subly</string>
   <key>com.apple.developer.team-identifier</key>
   <string>R6VC7JTLE8</string>
 

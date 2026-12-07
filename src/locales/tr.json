@@ -729,6 +729,7 @@
   "pro_status_free": "Ücretsiz plan: en fazla {limit} aktif abonelik.",
   "pro_status_active": "Subly Pro aktif: {plan}.",
   "pro_status_active_unknown": "Subly Pro aktif.",
+  "pro_status_legacy": "Subly Pro sonsuza kadar sizin — Subly ücretsiz olmadan önce satın aldığınız için teşekkürler.",
   "pro_status_offline": "Çevrimdışı doğrulandı; çevrimiçi olduğunuzda yeniden kontrol edilecek.",
   "pro_reason_unlimitedSubscriptions": "Ücretsiz plan en fazla {limit} aktif abonelik tutar. Pro ile sınırsız.",
   "pro_reason_cloudSync": "Bulut senkronizasyonu Subly Pro’ya dahildir.",

@@ -606,13 +606,14 @@ pub fn run() {
             let (db, initial_data, _initial_config) = open_db_with_startup_recovery(app.handle())
                 .map_err(|e| -> Box<dyn std::error::Error> { e.into() })?;
             let _ = APP_DB.set(db.clone());
-            if redb_get_internal("config:settings".to_string())?.is_none() {
+            let prior_data = redb_get_internal("config:settings".to_string())?.is_some();
+            if !prior_data {
                 let settings_blob = serde_json::to_string(&build_default_ui_settings(&initial_data))
                     .map_err(|e| e.to_string())?;
                 redb_set_internal("config:settings".to_string(), settings_blob)?;
             }
             // Before the app state and widgets: both read the entitlement.
-            app.manage(license::License::for_app(app.handle(), db.clone()));
+            app.manage(license::License::for_app(app.handle(), db.clone(), prior_data));
             app.manage(std::sync::Mutex::new(state::AppStateInner { db, app_data: initial_data }));
             ensure_rates_scheduler_started(app.handle().clone());
             #[cfg(not(any(target_os = "android", target_os = "ios")))]

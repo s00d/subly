@@ -5,6 +5,20 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.1] - 2026-12-07
+
+### Added
+
+- People who bought Subly while it was paid keep Subly Pro forever: App Store and Mac App Store check the original purchase, Android checks data from an earlier version.
+
+### Fixed
+
+- **iOS:** iCloud sync and the home screen widget App Group were missing from the app entitlements.
+
+### Changed
+
+- App Store and Mac App Store builds stay in the existing app (`com.s00d.subly`), which becomes free.
+
 ## [1.1.0] - 2026-12-07
 
 ### Added
@@ -15,7 +29,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - The app is free. The free plan keeps up to 4 active subscriptions; data over the limit stays visible and editable.
-- App Store and Mac App Store builds ship as a new app (`com.s00d.subly.tracker`); iCloud sync with the previous app keeps working.
 - GitHub desktop builds keep every feature unlocked.
 
 ## [1.0.9] - 2026-12-07

@@ -736,7 +736,7 @@
 				CODE_SIGN_ALLOW_ENTITLEMENTS_MODIFICATION = NO;
 				CODE_SIGN_ENTITLEMENTS = "../../ios-apple/SublyWidget/SublyWidget.entitlements";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 10012;
+				CURRENT_PROJECT_VERSION = 10013;
 				DEVELOPMENT_TEAM = R6VC7JTLE8;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "../../ios-apple/SublyWidget/Info.plist";
@@ -746,8 +746,8 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.s00d.subly.tracker.widget;
+				MARKETING_VERSION = 1.1.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.s00d.subly.widget;
 				PRODUCT_NAME = SublyWidgetExtension;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.0;
@@ -780,7 +780,7 @@
 				);
 				"LIBRARY_SEARCH_PATHS[arch=arm64]" = "$(inherited) $(PROJECT_DIR)/Externals/arm64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(TOOLCHAIN_DIR)/usr/lib/swift/$(PLATFORM_NAME) $(TOOLCHAIN_DIR)/usr/lib/swift-5.0/$(PLATFORM_NAME)";
 				"LIBRARY_SEARCH_PATHS[arch=x86_64]" = "$(inherited) $(PROJECT_DIR)/Externals/x86_64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(TOOLCHAIN_DIR)/usr/lib/swift/$(PLATFORM_NAME) $(TOOLCHAIN_DIR)/usr/lib/swift-5.0/$(PLATFORM_NAME)";
-				PRODUCT_BUNDLE_IDENTIFIER = com.s00d.subly.tracker;
+				PRODUCT_BUNDLE_IDENTIFIER = com.s00d.subly;
 				PRODUCT_NAME = "Subly";
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -801,7 +801,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.s00d.subly.tracker.widget.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.s00d.subly.widget.tests;
 				PRODUCT_NAME = SublyWidgetTests;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.0;
@@ -878,7 +878,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.s00d.subly.tracker.widget.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.s00d.subly.widget.tests;
 				PRODUCT_NAME = SublyWidgetTests;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.0;
@@ -974,7 +974,7 @@
 				);
 				"LIBRARY_SEARCH_PATHS[arch=arm64]" = "$(inherited) $(PROJECT_DIR)/Externals/arm64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(TOOLCHAIN_DIR)/usr/lib/swift/$(PLATFORM_NAME) $(TOOLCHAIN_DIR)/usr/lib/swift-5.0/$(PLATFORM_NAME)";
 				"LIBRARY_SEARCH_PATHS[arch=x86_64]" = "$(inherited) $(PROJECT_DIR)/Externals/x86_64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(TOOLCHAIN_DIR)/usr/lib/swift/$(PLATFORM_NAME) $(TOOLCHAIN_DIR)/usr/lib/swift-5.0/$(PLATFORM_NAME)";
-				PRODUCT_BUNDLE_IDENTIFIER = com.s00d.subly.tracker;
+				PRODUCT_BUNDLE_IDENTIFIER = com.s00d.subly;
 				PRODUCT_NAME = "Subly";
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -989,7 +989,7 @@
 				CODE_SIGN_ALLOW_ENTITLEMENTS_MODIFICATION = NO;
 				CODE_SIGN_ENTITLEMENTS = "../../ios-apple/SublyWidget/SublyWidget.entitlements";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 10012;
+				CURRENT_PROJECT_VERSION = 10013;
 				DEVELOPMENT_TEAM = R6VC7JTLE8;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "../../ios-apple/SublyWidget/Info.plist";
@@ -999,8 +999,8 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.s00d.subly.tracker.widget;
+				MARKETING_VERSION = 1.1.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.s00d.subly.widget;
 				PRODUCT_NAME = SublyWidgetExtension;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.0;

@@ -729,6 +729,7 @@
   "pro_status_free": "免费版：最多 {limit} 个有效订阅。",
   "pro_status_active": "Subly Pro 已激活：{plan}。",
   "pro_status_active_unknown": "Subly Pro 已激活。",
+  "pro_status_legacy": "Subly Pro 永久归你所有——感谢你在 Subly 免费之前购买它。",
   "pro_status_offline": "离线验证；联网后将重新验证。",
   "pro_reason_unlimitedSubscriptions": "免费版最多保留 {limit} 个有效订阅。Pro 不限数量。",
   "pro_reason_cloudSync": "云同步属于 Subly Pro。",

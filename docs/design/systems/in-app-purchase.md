@@ -6,7 +6,7 @@ Status: design, not implemented.
 
 Google Play: Subly becomes a free app. **Subly Pro** is sold inside it as a monthly or yearly subscription, or as a one-time lifetime purchase.
 
-App Store (iOS, macOS): a new free app with StoreKit purchases, bundle id `com.s00d.subly.tracker` (widget `com.s00d.subly.tracker.widget`), replaces the paid app `com.s00d.subly`, which is no longer updated. The new app keeps the iCloud container `iCloud.com.s00d.subly` and the App Group `group.com.s00d.subly`, so iCloud sync works between the two. The identifier changes only in `tauri.ios.conf.json`, `gen/apple/project.yml` / `project.pbxproj` and `tauri.appstore.conf.json`; the base `tauri.conf.json` identifier stays (Android package, desktop data dir).
+App Store (iOS, macOS): the same app `com.s00d.subly` (widget `com.s00d.subly.widget`) becomes free with StoreKit purchases. People who bought it while it was paid keep Pro forever (see Flows, paid-app buyers).
 
 GitHub desktop builds (dmg, exe, deb, AppImage) stay fully unlocked.
 
@@ -22,7 +22,7 @@ GitHub desktop builds (dmg, exe, deb, AppImage) stay fully unlocked.
 
 ## Products
 
-One set of IDs on both stores.
+Google Play IDs:
 
 | ID | Store type | Plans | Price (base, USD) |
 |---|---|---|---|
@@ -30,7 +30,7 @@ One set of IDs on both stores.
 | `subly_pro_lifetime` | one-time (`inapp`), non-consumable | — | $14.99 |
 
 - Prices per country follow the existing tier approach (~70% / ~50% / ~30% of USD by purchasing power). Set them in the Console. The app shows the localized `formattedPrice` from the store and never hard-codes a price.
-- App Store mapping (iOS, and macOS with `store-iap`): an auto-renewable subscription group "Subly Pro" with `subly_pro_monthly` and `subly_pro_yearly`, plus the non-consumable `subly_pro_lifetime`. `ProductCatalog` keeps the per-store ID mapping in one place.
+- App Store mapping (iOS, and macOS with `store-iap`): an auto-renewable subscription group "Subly Pro" with `com.s00d.subly.pro.monthly` and `com.s00d.subly.pro.yearly` (7-day free trial as an introductory offer), plus the non-consumable `com.s00d.subly.pro.lifetime`. App Store product IDs are unique per developer account, and `subly_pro_*` were taken by an unreleased app. `catalog.rs` keeps the per-store ID mapping in one place.
 
 ## Free vs Pro
 
@@ -157,7 +157,7 @@ Known ceiling: without a server, a rooted device can edit the cache. The upgrade
 
 ### Persistence
 
-- Redb KV key `license:entitlement` (JSON) plus `license:last_plan`, written with the existing `kv_set_in_tx`.
+- Redb KV key `license:entitlement` (JSON) plus `license:last_plan` and `license:legacy`, written with the existing `kv_set_in_tx`.
 - Excluded from sync payloads, export/backup and `reset_app_data`. Check the builders and add a test.
 
 ### Flows
@@ -184,6 +184,13 @@ Known ceiling: without a server, a rooted device can edit the cache. The upgrade
 **Manage subscription.** `license_manage_subscription` opens the store page with the existing opener plugin:
 - Play: `https://play.google.com/store/account/subscriptions?sku=subly_pro&package=com.s00d.subly`;
 - Apple: `https://apps.apple.com/account/subscriptions`.
+
+**Paid-app buyers (`legacy.rs`).** The app was paid before 1.1.0; those buyers keep Pro forever (`EntitlementSource::LegacyPurchase`, plan Lifetime). The check runs once and its answer is stored in `license:legacy` (`yes` / `no`, outside `config:*`):
+- iOS: `AppTransaction.originalAppVersion` (a build number; `< 10012` = paid) through the Swift `@_cdecl` function `subly_original_app_version` in `ios-apple/widget_reload.swift`. Outside production (TestFlight, App Review) it answers `sandbox` = not a buyer, so testers can buy.
+- macOS (App Store build): receipt `Contents/_MASReceipt/receipt`, attribute 19 (marketing version; `< 1.1.0` = paid). A non-`Production` environment (attribute 0) = not a buyer.
+- Android: no store API. Data from an earlier version (`config:settings` existed before this launch) on the first launch of a free version = buyer. Reinstalling loses it.
+- A store error leaves the check open: `refresh` retries it. Answered `no`: `refresh` does not ask again, `restore` does.
+- A buyer never calls the store again: `refresh`, `restore` and `purchase` return the legacy entitlement.
 
 ### Enforcement (backend is the source of truth)
 
@@ -222,7 +229,7 @@ Google Play:
 5. Data safety: re-check "Purchase history" (handled by Google Play).
 6. Closed test round 2 (AppTesters): upload the build to Alpha. It installs for free, so no promo codes are needed.
 
-App Store, for the new app `com.s00d.subly.tracker`: the subscription group plus the non-consumable, the In-App Purchase capability, and the review notes.
+App Store, for the app `com.s00d.subly`: the subscription group plus the non-consumable, the In-App Purchase capability, and the review notes.
 
 ## Tests
 

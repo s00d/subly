@@ -76,10 +76,10 @@
     "iOS": {
       "developmentTeam": "R6VC7JTLE8",
       "minimumSystemVersion": "16.0",
-      "bundleVersion": "10012"
+      "bundleVersion": "10013"
     },
     "macOS": {
-      "bundleVersion": "10012",
+      "bundleVersion": "10013",
       "infoPlist": "Info.plist",
       "entitlements": "entitlements/macos.plist",
       "files": {

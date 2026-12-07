@@ -729,6 +729,7 @@
   "pro_status_free": "الخطة المجانية: حتى {limit} اشتراكات نشطة.",
   "pro_status_active": "Subly Pro مفعّل: {plan}.",
   "pro_status_active_unknown": "Subly Pro مفعّل.",
+  "pro_status_legacy": "‏Subly Pro لك إلى الأبد — شكرًا لشرائك Subly قبل أن يصبح مجانيًا.",
   "pro_status_offline": "تم التحقق دون اتصال؛ سيُعاد التحقق عند الاتصال بالإنترنت.",
   "pro_reason_unlimitedSubscriptions": "تتيح الخطة المجانية حتى {limit} اشتراكات نشطة. مع Pro بلا حدود.",
   "pro_reason_cloudSync": "المزامنة السحابية جزء من Subly Pro.",

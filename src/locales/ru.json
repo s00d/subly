@@ -818,6 +818,7 @@
   "pro_status_free": "Бесплатный план: до {limit} активных подписок.",
   "pro_status_active": "Subly Pro активен: {plan}.",
   "pro_status_active_unknown": "Subly Pro активен.",
+  "pro_status_legacy": "Subly Pro ваш навсегда — спасибо, что купили Subly, когда он был платным.",
   "pro_status_offline": "Проверено офлайн, перепроверим при подключении к сети.",
   "pro_reason_unlimitedSubscriptions": "В бесплатном плане до {limit} активных подписок. С Pro — без ограничений.",
   "pro_reason_cloudSync": "Облачная синхронизация входит в Subly Pro.",

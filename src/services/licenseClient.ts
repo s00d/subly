@@ -2,7 +2,7 @@ import { callCommand } from "@/services/commandClient";
 
 export type ProPlan = "monthly" | "yearly" | "lifetime";
 export type ProTier = "free" | "pro";
-export type EntitlementSource = "paidPlatform" | "store" | "cachedOffline" | "none";
+export type EntitlementSource = "paidPlatform" | "store" | "cachedOffline" | "legacyPurchase" | "none";
 export type ProFeature = "unlimitedSubscriptions" | "cloudSync" | "aiInput" | "telegram" | "widgets";
 
 /** `license_*` IPC view of the Subly Pro entitlement (Rust `license::commands::LicenseView`). */

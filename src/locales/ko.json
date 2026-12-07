@@ -729,6 +729,7 @@
   "pro_status_free": "무료 플랜: 활성 구독 최대 {limit}개.",
   "pro_status_active": "Subly Pro 활성: {plan}.",
   "pro_status_active_unknown": "Subly Pro가 활성화되었습니다.",
+  "pro_status_legacy": "Subly Pro를 영구적으로 이용할 수 있습니다. Subly가 무료가 되기 전에 구매해 주셔서 감사합니다.",
   "pro_status_offline": "오프라인으로 확인됨. 온라인일 때 다시 확인합니다.",
   "pro_reason_unlimitedSubscriptions": "무료 플랜은 활성 구독을 최대 {limit}개까지 유지합니다. Pro는 무제한.",
   "pro_reason_cloudSync": "클라우드 동기화는 Subly Pro 기능입니다.",

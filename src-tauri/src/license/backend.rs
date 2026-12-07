@@ -109,6 +109,23 @@ impl Backend {
         }
     }
 
+    /// Paid-app buyer check (`legacy::probe`): `Ok(None)` when this platform has none.
+    pub async fn legacy_probe(&self) -> AppResult<Option<bool>> {
+        match self {
+            Backend::AlwaysPro => Ok(None),
+            #[cfg(store_iap)]
+            Backend::Plugin(_) => super::legacy::probe().await,
+            #[cfg(test)]
+            Backend::Fake(f) => {
+                let f = f.lock().unwrap();
+                if f.offline {
+                    return Err("Billing client not ready".into());
+                }
+                Ok(f.legacy)
+            }
+        }
+    }
+
     pub async fn products(&self) -> AppResult<Vec<ProOffer>> {
         match self {
             Backend::AlwaysPro => Ok(Vec::new()),
@@ -134,7 +151,7 @@ pub fn is_pending_message(msg: &str) -> bool {
 pub fn offers_from_products(store: Store, products: &[RawProduct]) -> Vec<ProOffer> {
     let mut out = Vec::new();
     for p in products {
-        if p.product_id == catalog::LIFETIME_PRODUCT_ID {
+        if p.product_id == store.lifetime_product_id() {
             if let Some(price) = &p.formatted_price {
                 out.push(ProOffer {
                     plan: Plan::Lifetime,
@@ -262,7 +279,7 @@ mod plugin {
         let store = Store::current();
         let iap = app.iap();
         let lifetime = iap
-            .get_product_status(catalog::LIFETIME_PRODUCT_ID.into(), catalog::PRODUCT_TYPE_INAPP.into())
+            .get_product_status(store.lifetime_product_id().into(), catalog::PRODUCT_TYPE_INAPP.into())
             .await
             .map_err(err)?;
         let mut answer = StoreAnswer {
@@ -290,7 +307,7 @@ mod plugin {
             let req = RestorePurchasesRequest { product_type: ty.into(), service_ticket: None, publisher_user_id: None };
             let restored = iap.restore_purchases(req).await.map_err(err)?;
             for p in restored.purchases {
-                if p.product_id == catalog::LIFETIME_PRODUCT_ID {
+                if p.product_id == store.lifetime_product_id() {
                     answer.lifetime = answer.lifetime.or(item_from_purchase(p, Some(Plan::Lifetime)));
                 } else if store.subscription_product_ids().contains(&p.product_id.as_str()) {
                     let plan = store.plan_of_subscription_product(&p.product_id);
@@ -354,7 +371,7 @@ mod plugin {
         let subs: Vec<String> = store.subscription_product_ids().iter().map(|s| s.to_string()).collect();
         for (ids, ty) in [
             (subs, catalog::PRODUCT_TYPE_SUBS),
-            (vec![catalog::LIFETIME_PRODUCT_ID.to_string()], catalog::PRODUCT_TYPE_INAPP),
+            (vec![store.lifetime_product_id().to_string()], catalog::PRODUCT_TYPE_INAPP),
         ] {
             let resp = iap.get_products(ids, ty.into()).await.map_err(err)?;
             raw.extend(resp.products.into_iter().map(|p| RawProduct {
@@ -398,6 +415,8 @@ pub mod fake {
         pub purchases: Vec<PurchaseTarget>,
         pub acknowledged: Vec<String>,
         pub offers: Vec<ProOffer>,
+        /// Answer of the paid-app buyer check.
+        pub legacy: Option<bool>,
     }
 
     impl FakeStore {
@@ -484,7 +503,7 @@ mod tests {
     fn app_store_offers_map_products_and_intro_trial() {
         let products = vec![
             RawProduct {
-                product_id: "subly_pro_yearly".into(),
+                product_id: "com.s00d.subly.pro.yearly".into(),
                 formatted_price: Some("$6.99".into()),
                 offers: vec![
                     RawOffer { offer_token: "".into(), base_plan_id: "".into(), offer_id: Some("intro".into()),
@@ -494,14 +513,26 @@ mod tests {
                 ],
             },
             RawProduct {
-                product_id: "subly_pro_monthly".into(),
+                product_id: "com.s00d.subly.pro.monthly".into(),
                 formatted_price: Some("$0.99".into()),
                 offers: vec![RawOffer { offer_token: "".into(), base_plan_id: "".into(), offer_id: None,
                                         phases: vec![phase("$0.99", 990_000, "P1M")] }],
             },
         ];
+        let mut products = products;
+        products.push(RawProduct {
+            product_id: "com.s00d.subly.pro.lifetime".into(),
+            formatted_price: Some("$14.99".into()),
+            offers: vec![],
+        });
+        // Play's lifetime id is not an App Store product.
+        products.push(RawProduct { product_id: "subly_pro_lifetime".into(), formatted_price: Some("$1".into()), offers: vec![] });
         let offers = offers_from_products(Store::AppStore, &products);
-        assert_eq!(offers.iter().map(|o| o.plan).collect::<Vec<_>>(), vec![Plan::Monthly, Plan::Yearly]);
+        assert_eq!(
+            offers.iter().map(|o| o.plan).collect::<Vec<_>>(),
+            vec![Plan::Monthly, Plan::Yearly, Plan::Lifetime]
+        );
+        assert_eq!(offers[2].formatted_price, "$14.99");
         assert_eq!(offers[1].trial_days, Some(7));
         assert_eq!(offers[1].formatted_price, "$6.99");
         assert_eq!(offers[1].offer_token, None, "StoreKit has no offer tokens");

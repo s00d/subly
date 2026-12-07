@@ -729,6 +729,7 @@
   "pro_status_free": "Formule gratuite : jusqu’à {limit} abonnements actifs.",
   "pro_status_active": "Subly Pro est actif : {plan}.",
   "pro_status_active_unknown": "Subly Pro est actif.",
+  "pro_status_legacy": "Subly Pro est à vous pour toujours — merci d'avoir acheté Subly avant qu'il devienne gratuit.",
   "pro_status_offline": "Vérifié hors ligne ; nouvelle vérification une fois en ligne.",
   "pro_reason_unlimitedSubscriptions": "La formule gratuite permet jusqu’à {limit} abonnements actifs. Illimité avec Pro.",
   "pro_reason_cloudSync": "La synchronisation cloud fait partie de Subly Pro.",

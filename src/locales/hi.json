@@ -729,6 +729,7 @@
   "pro_status_free": "मुफ़्त प्लान: अधिकतम {limit} सक्रिय सदस्यताएँ।",
   "pro_status_active": "Subly Pro सक्रिय है: {plan}.",
   "pro_status_active_unknown": "Subly Pro सक्रिय है।",
+  "pro_status_legacy": "Subly Pro हमेशा के लिए आपका है — Subly के मुफ़्त होने से पहले उसे ख़रीदने के लिए धन्यवाद।",
   "pro_status_offline": "ऑफ़लाइन जाँचा गया; ऑनलाइन होने पर फिर से जाँचा जाएगा।",
   "pro_reason_unlimitedSubscriptions": "मुफ़्त प्लान में अधिकतम {limit} सक्रिय सदस्यताएँ रहती हैं। Pro के साथ असीमित।",
   "pro_reason_cloudSync": "क्लाउड सिंक Subly Pro का हिस्सा है।",

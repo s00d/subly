@@ -4,6 +4,7 @@
 pub mod backend;
 pub mod catalog;
 pub mod commands;
+pub mod legacy;
 pub mod resolve;
 
 use std::sync::{Arc, RwLock};
@@ -21,6 +22,8 @@ pub const FREE_SUBSCRIPTION_LIMIT: usize = 4;
 
 const KV_ENTITLEMENT: &str = "license:entitlement";
 const KV_LAST_PLAN: &str = "license:last_plan";
+/// Paid-app buyer check result: "yes" / "no"; absent = not checked yet.
+const KV_LEGACY: &str = "license:legacy";
 pub const EVENT_LICENSE_CHANGED: &str = "license-changed";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -39,6 +42,8 @@ pub enum EntitlementSource {
     Store,
     /// Last verified answer; the store could not be reached.
     CachedOffline,
+    /// Bought the app while it was paid (before 1.1.0): Pro forever.
+    LegacyPurchase,
     None,
 }
 
@@ -73,6 +78,15 @@ impl Entitlement {
 
     pub fn paid_platform() -> Self {
         Entitlement { tier: Tier::Pro, source: EntitlementSource::PaidPlatform, ..Entitlement::free() }
+    }
+
+    pub fn legacy_purchase() -> Self {
+        Entitlement {
+            tier: Tier::Pro,
+            source: EntitlementSource::LegacyPurchase,
+            plan: Some(Plan::Lifetime),
+            ..Entitlement::free()
+        }
     }
 
     pub fn is_pro(&self) -> bool {
@@ -122,21 +136,28 @@ pub struct License {
 
 impl License {
     /// Builds the owner for this target: store builds start from the cache, others are always Pro.
-    pub fn for_app(app: &tauri::AppHandle, db: Arc<Database>) -> License {
+    /// `prior_data`: user data existed before this launch (Android paid-app buyer marker).
+    pub fn for_app(app: &tauri::AppHandle, db: Arc<Database>, prior_data: bool) -> License {
         #[cfg(store_iap)]
         let backend = Backend::Plugin(app.clone());
         #[cfg(not(store_iap))]
         let backend = Backend::AlwaysPro;
-        License::new(backend, db, Some(app.clone()))
+        let license = License::new(backend, db, Some(app.clone()));
+        if cfg!(target_os = "android") {
+            license.seed_legacy_from_prior_data(prior_data);
+        }
+        license
     }
 
     pub(crate) fn new(backend: Backend, db: Arc<Database>, app: Option<tauri::AppHandle>) -> License {
-        let initial = if backend.is_store() {
+        let initial = if !backend.is_store() {
+            Entitlement::paid_platform()
+        } else if kv_get(&db, KV_LEGACY).as_deref() == Some("yes") {
+            Entitlement::legacy_purchase()
+        } else {
             kv_get(&db, KV_ENTITLEMENT)
                 .and_then(|raw| serde_json::from_str::<Entitlement>(&raw).ok())
                 .unwrap_or_else(Entitlement::free)
-        } else {
-            Entitlement::paid_platform()
         };
         License { state: RwLock::new(initial), backend, db, app }
     }
@@ -166,9 +187,48 @@ impl License {
         }
     }
 
+    /// Android has no store record of the original version: data from an earlier (paid) version is
+    /// the marker. Decided once, on the first launch of a free version.
+    pub(crate) fn seed_legacy_from_prior_data(&self, prior_data: bool) {
+        if self.backend.is_store() && kv_get(&self.db, KV_LEGACY).is_none() {
+            self.mark_legacy(prior_data);
+        }
+    }
+
+    fn is_legacy(&self) -> bool {
+        self.entitlement().source == EntitlementSource::LegacyPurchase
+    }
+
+    fn mark_legacy(&self, granted: bool) {
+        if let Err(e) = kv_set(&self.db, KV_LEGACY, if granted { "yes" } else { "no" }) {
+            eprintln!("[subly][license] cannot save legacy flag: {e}");
+        }
+        if granted {
+            self.apply(Entitlement::legacy_purchase());
+        }
+    }
+
+    /// Runs the platform paid-app buyer check when `force` or not answered yet. True when granted.
+    async fn check_legacy(&self, force: bool) -> bool {
+        if !force && kv_get(&self.db, KV_LEGACY).is_some() {
+            return false;
+        }
+        match self.backend.legacy_probe().await {
+            Ok(Some(granted)) => {
+                self.mark_legacy(granted);
+                granted
+            }
+            Ok(None) => false,
+            Err(e) => {
+                eprintln!("[subly][license] paid-app buyer check unavailable: {e}");
+                false
+            }
+        }
+    }
+
     /// Re-checks the store. Store errors keep the cached state (offline rules in `resolve`).
     pub async fn refresh(&self) -> AppResult<Entitlement> {
-        if !self.backend.is_store() {
+        if !self.backend.is_store() || self.is_legacy() || self.check_legacy(false).await {
             return Ok(self.entitlement());
         }
         let answer = match self.backend.status().await {
@@ -186,7 +246,7 @@ impl License {
 
     /// User-initiated restore: store errors are reported.
     pub async fn restore(&self) -> AppResult<Entitlement> {
-        if !self.backend.is_store() {
+        if !self.backend.is_store() || self.is_legacy() || self.check_legacy(true).await {
             return Ok(self.entitlement());
         }
         let answer = self.backend.restore().await?;
@@ -200,7 +260,8 @@ impl License {
 
     pub async fn purchase(&self, plan: Plan) -> AppResult<Entitlement> {
         let current = self.entitlement();
-        if current.source == EntitlementSource::PaidPlatform || (current.plan == Some(Plan::Lifetime) && current.is_pro()) {
+        if matches!(current.source, EntitlementSource::PaidPlatform | EntitlementSource::LegacyPurchase)
+            || (current.plan == Some(Plan::Lifetime) && current.is_pro()) {
             return Ok(current);
         }
         if current.active_subscription() == Some(plan) {
@@ -524,9 +585,69 @@ mod tests {
     }
 
     #[test]
+    fn legacy_buyer_is_pro_forever_without_store_calls() {
+        let fx = Fixture::new();
+        fx.store.lock().unwrap().legacy = Some(true);
+        let lic = fx.license();
+        let e = block(lic.refresh()).unwrap();
+        assert_eq!((e.tier, e.source, e.plan), (Tier::Pro, EntitlementSource::LegacyPurchase, Some(Plan::Lifetime)));
+
+        // The store says nothing is owned and is offline: still Pro, no purchase sheet.
+        let mut s = fx.store.lock().unwrap();
+        s.legacy = None;
+        s.offline = true;
+        drop(s);
+        assert!(block(lic.refresh()).unwrap().is_pro());
+        assert!(block(lic.restore()).unwrap().is_pro());
+        assert!(block(lic.purchase(Plan::Yearly)).unwrap().is_pro());
+        assert!(fx.store.lock().unwrap().purchases.is_empty());
+
+        // Survives a restart before any store call.
+        assert_eq!(fx.license().entitlement().source, EntitlementSource::LegacyPurchase);
+    }
+
+    #[test]
+    fn legacy_check_runs_until_answered_and_restore_rechecks() {
+        let fx = Fixture::new();
+        fx.store.lock().unwrap().offline = true;
+        let lic = fx.license();
+        assert!(!block(lic.refresh()).unwrap().is_pro());
+        assert_eq!(kv_get(&fx.db, KV_LEGACY), None, "offline: not decided");
+
+        let mut s = fx.store.lock().unwrap();
+        s.offline = false;
+        s.legacy = Some(false);
+        drop(s);
+        assert!(!block(lic.refresh()).unwrap().is_pro());
+        assert_eq!(kv_get(&fx.db, KV_LEGACY).as_deref(), Some("no"));
+
+        // Answered "no": refresh does not ask again; restore does (other account, sandbox install).
+        fx.store.lock().unwrap().legacy = Some(true);
+        assert!(!block(lic.refresh()).unwrap().is_pro());
+        assert_eq!(block(lic.restore()).unwrap().source, EntitlementSource::LegacyPurchase);
+    }
+
+    #[test]
+    fn android_prior_data_marker_is_decided_once() {
+        let fx = Fixture::new();
+        let lic = fx.license();
+        lic.seed_legacy_from_prior_data(false);
+        // Later launches of a fresh free install have data, but the answer stays.
+        lic.seed_legacy_from_prior_data(true);
+        assert!(!lic.is_pro());
+
+        let fx = Fixture::new();
+        let lic = fx.license();
+        lic.seed_legacy_from_prior_data(true);
+        assert_eq!(lic.entitlement().source, EntitlementSource::LegacyPurchase);
+        assert_eq!(fx.license().entitlement().source, EntitlementSource::LegacyPurchase);
+    }
+
+    #[test]
     fn license_keys_are_outside_config_prefix() {
         // reset_app_data clears only `config:*`; the license must survive a data reset.
         assert!(!KV_ENTITLEMENT.starts_with("config:"));
         assert!(!KV_LAST_PLAN.starts_with("config:"));
+        assert!(!KV_LEGACY.starts_with("config:"));
     }
 }

@@ -13,6 +13,7 @@ const { view, isPro } = storeToRefs(license);
 
 const status = computed(() => {
   if (!isPro.value) return t("pro_status_free", { limit: view.value.freeSubscriptionLimit });
+  if (view.value.source === "legacyPurchase") return t("pro_status_legacy");
   if (view.value.plan) return t("pro_status_active", { plan: t(`pro_plan_${view.value.plan}`) });
   return t("pro_status_active_unknown");
 });
