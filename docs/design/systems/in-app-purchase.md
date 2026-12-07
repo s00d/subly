@@ -6,7 +6,7 @@ Status: design, not implemented.
 
 Google Play: Subly becomes a free app. **Subly Pro** is sold inside it as a monthly or yearly subscription, or as a one-time lifetime purchase.
 
-App Store (iOS, macOS): a new free app with StoreKit purchases, bundle id `com.s00d.subly.app` (widget `com.s00d.subly.app.widget`), replaces the paid app `com.s00d.subly`, which is no longer updated. The new app keeps the iCloud container `iCloud.com.s00d.subly` and the App Group `group.com.s00d.subly`, so iCloud sync works between the two. The identifier changes only in `tauri.ios.conf.json`, `gen/apple/project.yml` / `project.pbxproj` and `tauri.appstore.conf.json`; the base `tauri.conf.json` identifier stays (Android package, desktop data dir).
+App Store (iOS, macOS): a new free app with StoreKit purchases, bundle id `com.s00d.subly.tracker` (widget `com.s00d.subly.tracker.widget`), replaces the paid app `com.s00d.subly`, which is no longer updated. The new app keeps the iCloud container `iCloud.com.s00d.subly` and the App Group `group.com.s00d.subly`, so iCloud sync works between the two. The identifier changes only in `tauri.ios.conf.json`, `gen/apple/project.yml` / `project.pbxproj` and `tauri.appstore.conf.json`; the base `tauri.conf.json` identifier stays (Android package, desktop data dir).
 
 GitHub desktop builds (dmg, exe, deb, AppImage) stay fully unlocked.
 
@@ -222,7 +222,7 @@ Google Play:
 5. Data safety: re-check "Purchase history" (handled by Google Play).
 6. Closed test round 2 (AppTesters): upload the build to Alpha. It installs for free, so no promo codes are needed.
 
-App Store, for the new app `com.s00d.subly.app`: the subscription group plus the non-consumable, the In-App Purchase capability, and the review notes.
+App Store, for the new app `com.s00d.subly.tracker`: the subscription group plus the non-consumable, the In-App Purchase capability, and the review notes.
 
 ## Tests
 

@@ -65,15 +65,15 @@ jobs:
           echo "$SUBLY_API_KEY_BASE64" | base64 --decode > "$KEY_PATH"
           echo "APPLE_API_KEY_PATH=$KEY_PATH" >> "$GITHUB_ENV"
 
-      # Main app com.s00d.subly.app + widget com.s00d.subly.app.widget share App Group group.com.s00d.subly.
+      # Main app com.s00d.subly.tracker + widget com.s00d.subly.tracker.widget share App Group group.com.s00d.subly.
       # Apple issues ONE provisioning profile per App ID — you need TWO .mobileprovision files
       # (main + widget). Secrets alone do nothing until imported below.
       - name: Validate manual iOS signing secrets
         run: |
           test -n "$IOS_CERTIFICATE" || (echo "Missing IOS_CERTIFICATE secret" && exit 1)
           test -n "$IOS_CERTIFICATE_PASSWORD" || (echo "Missing IOS_CERTIFICATE_PASSWORD secret" && exit 1)
-          test -n "$IOS_MOBILE_PROVISION" || (echo "Missing IOS_MOBILE_PROVISION secret (main app com.s00d.subly.app)" && exit 1)
-          test -n "$IOS_WIDGET_MOBILE_PROVISION" || (echo "Missing IOS_WIDGET_MOBILE_PROVISION secret — App Store IPA needs a separate Distribution profile for com.s00d.subly.app.widget (widget); one profile for the main app is not enough." && exit 1)
+          test -n "$IOS_MOBILE_PROVISION" || (echo "Missing IOS_MOBILE_PROVISION secret (main app com.s00d.subly.tracker)" && exit 1)
+          test -n "$IOS_WIDGET_MOBILE_PROVISION" || (echo "Missing IOS_WIDGET_MOBILE_PROVISION secret — App Store IPA needs a separate Distribution profile for com.s00d.subly.tracker.widget (widget); one profile for the main app is not enough." && exit 1)
 
       - name: Import signing certificate and provisioning profiles
         env:
@@ -126,8 +126,8 @@ jobs:
               "teamID": os.environ["APPLE_TEAM_ID"],
               "signingStyle": "manual",
               "provisioningProfiles": {
-                  "com.s00d.subly.app": os.environ["SUBLY_MAIN_PROFILE_NAME"],
-                  "com.s00d.subly.app.widget": os.environ["SUBLY_WIDGET_PROFILE_NAME"],
+                  "com.s00d.subly.tracker": os.environ["SUBLY_MAIN_PROFILE_NAME"],
+                  "com.s00d.subly.tracker.widget": os.environ["SUBLY_WIDGET_PROFILE_NAME"],
               },
           }
           with open(out, "wb") as f:

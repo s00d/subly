@@ -5,6 +5,19 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-07
+
+### Added
+
+- **Subly Pro** in-app purchases (Google Play, App Store, Mac App Store): monthly or yearly subscription (yearly with a 7-day free trial) or a one-time lifetime purchase. Pro unlocks unlimited subscriptions, cloud sync, AI input, Telegram notifications and home screen widgets.
+- Paywall, Pro card in Settings, restore purchases and a link to manage the subscription in the store.
+
+### Changed
+
+- The app is free. The free plan keeps up to 4 active subscriptions; data over the limit stays visible and editable.
+- App Store and Mac App Store builds ship as a new app (`com.s00d.subly.tracker`); iCloud sync with the previous app keeps working.
+- GitHub desktop builds keep every feature unlocked.
+
 ## [1.0.9] - 2026-12-07
 
 ### Changed
