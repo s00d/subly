@@ -756,5 +756,7 @@
   "pro_restore_done": "已恢复购买。",
   "pro_restore_nothing": "没有可恢复的购买。",
   "pro_terms_note": "订阅会自动续订，直到你在商店账户中取消。终身购买仅需支付一次。",
+  "pro_link_terms": "使用条款（EULA）",
+  "pro_link_privacy": "隐私政策",
   "pro_free_count": "免费 {n}/{limit}"
 }

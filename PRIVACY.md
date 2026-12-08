@@ -1,112 +1,78 @@
 # Privacy Policy
 
-**Effective date:** May 4, 2026  
+**Effective date:** December 8, 2026
 
-This Privacy Policy describes how **Subly** (“**we**”, “**us**”, or “**our**”) handles information when you use the Subly applications, installers, and related materials we publish (including listings in app stores, our open-source repository, documentation, and marketing pages).  
+This Privacy Policy explains how **Subly** (“**we**”, “**us**”) handles information in the Subly applications for iOS, iPadOS, macOS, Android and desktop (the “**App**”), and on our project pages that link to it.
 
-**Subly** is a subscription and expense tracker. Unless stated otherwise, data you enter is processed **primarily on your device**.
-
----
-
-## 1. Who this policy applies to
-
-This policy applies to anyone who downloads, installs, or uses Subly on any supported platform (for example desktop, mobile, or web builds we distribute), and to visitors of our public project pages and store listings that reference this document.
+**In short:** Subly has no account and no servers of its own. Your data stays on your device. There are no ads, no analytics and no tracking, and we do not sell or share your data. Data leaves your device only when you turn on an optional feature that needs a service you choose.
 
 ---
 
-## 2. Information we do not collect by design
+## 1. No account
 
-- We do **not** operate a mandatory Subly account or central user database for core app use.
-- We do **not** sell your personal information.
-- We do **not** use third-party advertising SDKs inside the app to profile you for ads.
+You do not need to sign up or give us any personal information to use the App.
 
-If a specific build or distribution channel adds analytics or crash reporting, that channel’s terms and in-app notices apply in addition to this policy.
+## 2. Data stored on your device
 
----
+Everything you enter — subscriptions, expenses, categories, tags, payment methods, notes, logos and settings — is stored **locally** in the App’s private storage on your device, protected by the operating system’s sandbox. Passwords, tokens and API keys for features you enable are kept in the system keychain / credential store. We cannot see this data.
 
-## 3. Data stored on your device
+## 3. What we do not collect
 
-Subly stores the data you create (for example subscriptions, expenses, categories, tags, settings, and optional credentials for features you enable) **locally** on your device, using the storage mechanisms of that platform (such as application data directories or encrypted stores where the OS provides them).
+- No analytics, telemetry or crash-reporting SDKs.
+- No advertising SDKs, advertising identifiers or tracking across apps and websites.
+- No copy of your data on our servers — we do not run any.
 
-You are responsible for the security of your device, backups, and any exports you create.
+## 4. Optional features that connect to other services
 
----
+These features are **off until you turn them on**. When you use them, the App connects directly from your device to the service you chose — never through us — and that service’s own privacy policy applies.
 
-## 4. Optional features that use the network
+- **Cloud sync** — If you connect iCloud, Google Drive, Dropbox, OneDrive or a WebDAV server, the App stores a sync copy of your data in **your own** account with that provider. Turning sync off stops uploads; you can delete the copy in your provider’s storage.
+- **AI input** — If you add an AI provider (OpenAI-compatible service, or a local server such as Ollama) and your own API key, the text, receipt or statement image, or file you submit to the AI feature is sent to **that provider** to extract subscriptions or expenses. Nothing is sent unless you use the feature. With a local provider, the data stays on your machine or network.
+- **Telegram notifications** — If you connect a Telegram bot and chat, the App sends reminder and budget messages (for example a subscription name, amount and due date) to Telegram for delivery to your chat.
+- **Exchange rates** — The App downloads currency rates from public rate services (and from providers you configure with your own key). These requests contain the currencies requested and, where needed, your key — no personal data.
+- **Logos** — If you ask the App to load a logo from a website domain, it downloads that site’s icon.
 
-When you turn on or use optional features, the app may connect to services **you** choose or configure. Examples include:
+## 5. Device permissions
 
-- **Cloud sync** — If you connect Google Drive, Dropbox, OneDrive, WebDAV, or iCloud (where available), your sync payload is transmitted to that provider under **their** privacy policy and terms. Only the data required for that integration is sent. OAuth tokens and secrets are handled according to the platform’s secure storage APIs where applicable.
-- **Exchange rates** — If you configure external rate providers or update currency data, requests go to those providers’ endpoints with the parameters you supply (such as API keys stored on your device).
-- **Notifications** — Local or scheduled notifications use the operating system’s notification APIs; content is derived from data already on your device unless you configure a separate delivery channel.
-- **Updates and distribution** — Installers, updates, or store downloads are delivered by the store or host you obtained the app from (for example GitHub Releases or an app marketplace), which has its own privacy practices.
+- **Camera and photo library** — only when you choose to take or pick an image (for example a subscription logo or a receipt for AI input). Images are stored on your device.
+- **Notifications** — reminders are scheduled locally on your device.
 
-We do not control third-party services. Please read their privacy policies before enabling integrations.
+You can change these permissions at any time in your device settings.
 
----
+## 6. In-app purchases
 
-## 5. Open source and community
+Subly Pro is sold through the Apple App Store and Google Play. Apple and Google process the payment under their own privacy policies. We never receive your name, email address or payment details — the App only receives from the store whether you have an active Subly Pro purchase. To recognize people who bought Subly while it was a paid app, the App reads the original purchase version from the store on your device; this information is not sent to us.
 
-The Subly source code may be published in a public repository (for example on GitHub). **Issues, pull requests, discussions, and profile data** you submit there are governed by that platform’s privacy policy and visibility rules. Do not post secrets, API keys, or personal financial data in public threads.
+## 7. Sharing and selling
 
----
+We do not sell, rent or share your personal data with anyone. Data reaches third parties only through the optional features in section 4, when you turn them on.
 
-## 6. Legal bases (EEA / UK users)
+## 8. Retention and deletion
 
-Where GDPR or similar law applies, we rely on:
+Your data stays on your device until you delete it. You can edit or delete any record in the App, clear data in **Settings → Data**, or uninstall the App to remove all local data. Copies you synced to a cloud provider are deleted through that provider. To stop data going to a third-party service, turn the feature off or remove its key or account in the App’s settings. Because we hold no data about you, there is nothing for us to delete on our side.
 
-- **Performance of a contract / steps at your request** — providing the app and features you enable;
-- **Legitimate interests** — maintaining and improving the software, security, and support, where not overridden by your rights;
-- **Consent** — where required for optional processing (for example certain integrations you explicitly activate).
+## 9. Children
 
----
+Subly is not directed at children under 13 (or the minimum age in your country). We do not knowingly collect personal information from anyone, including children.
 
-## 7. Retention
+## 10. Security
 
-Data you keep in the app remains on your device until you delete it, uninstall the app, or use built-in delete/export features. Data you upload to a third-party cloud stays subject to that provider’s retention and deletion tools.
+We rely on your device’s sandbox, encryption and keychain, and on the security of the providers you connect. No method of storage or transmission is completely secure; keep your device protected with a passcode and keep backups.
 
-We do not retain a copy of your full app database on our servers as part of normal Subly operation described in this policy.
+## 11. Your rights
 
----
+Depending on where you live (for example under the GDPR or CCPA), you may have rights to access, correct, delete or export your personal data. Since your data is on your device, you can do all of this directly in the App (including export in **Settings → Data**). For data held by a third-party service you connected, contact that service.
 
-## 8. Security
+## 12. Open-source project
 
-We design Subly to minimize unnecessary data exposure. No method of storage or transmission is 100% secure. You should use device encryption, strong OS passwords, and reputable sync providers.
+Subly’s source code is public at [github.com/s00d/subly](https://github.com/s00d/subly). Issues and discussions you post there are public and governed by GitHub’s privacy policy — do not post personal financial data or keys.
 
----
+## 13. Changes
 
-## 9. Your rights
+We may update this policy. The effective date above changes when we do, and material changes are noted in the App’s release notes.
 
-Depending on your jurisdiction, you may have rights to access, correct, delete, or restrict processing of personal data, and to lodge a complaint with a supervisory authority.
+## 14. Contact
 
-For data held **only on your device**, exercising those rights is typically done by using app settings, export/delete features, or removing the app. For data held by **third parties** (cloud sync, stores, or GitHub), contact those parties directly.
+Questions about privacy: open an issue at [github.com/s00d/subly/issues](https://github.com/s00d/subly/issues) or use the support contact on the App’s store page.
 
----
-
-## 10. Children’s privacy
-
-Subly is not directed at children under the age where parental consent is required in your region. We do not knowingly collect personal information from children for marketing. If you believe a child has provided personal information through a channel we control, contact us and we will take appropriate steps.
-
----
-
-## 11. International transfers
-
-If you use cloud services or stores outside your country, your information may be processed in other jurisdictions. Those providers’ terms apply.
-
----
-
-## 12. Changes to this policy
-
-We may update this Privacy Policy from time to time. The “Effective date” at the top will change when we do. Continued use of the app or our published materials after an update constitutes your acceptance of the revised policy, except where a stricter consent requirement applies under law.
-
----
-
-## 13. Contact
-
-For privacy questions related to Subly as published by this project, please open an issue or discussion in the official repository, or use the contact method indicated in the app store listing or project readme for your build.
-
-**Repository:** [https://github.com/s00d/subly](https://github.com/s00d/subly)
-
----
-
-*This document is provided for transparency and store compliance. It is not legal advice. For regulated releases, have qualified counsel review the final text.*
+See also our [Terms of Use](https://s00d.github.io/subly/terms).

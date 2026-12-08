@@ -756,5 +756,7 @@
   "pro_restore_done": "구매가 복원되었습니다.",
   "pro_restore_nothing": "복원할 구매가 없습니다.",
   "pro_terms_note": "구독은 스토어 계정에서 취소할 때까지 자동으로 갱신됩니다. 평생 구매는 한 번만 결제됩니다.",
+  "pro_link_terms": "이용 약관(EULA)",
+  "pro_link_privacy": "개인정보 처리방침",
   "pro_free_count": "무료 {n}/{limit}"
 }

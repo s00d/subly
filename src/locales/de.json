@@ -756,5 +756,7 @@
   "pro_restore_done": "Käufe wiederhergestellt.",
   "pro_restore_nothing": "Keine Käufe zum Wiederherstellen.",
   "pro_terms_note": "Abos verlängern sich automatisch, bis du sie in deinem Store-Konto kündigst. Der Lebenslang-Kauf wird einmal bezahlt.",
+  "pro_link_terms": "Nutzungsbedingungen (EULA)",
+  "pro_link_privacy": "Datenschutzerklärung",
   "pro_free_count": "{n} von {limit} gratis"
 }

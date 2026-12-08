@@ -756,5 +756,7 @@
   "pro_restore_done": "Satın alımlar geri yüklendi.",
   "pro_restore_nothing": "Geri yüklenecek satın alım yok.",
   "pro_terms_note": "Abonelikler, mağaza hesabınızdan iptal edilene kadar otomatik yenilenir. Ömür boyu satın alma bir kez ödenir.",
+  "pro_link_terms": "Kullanım Koşulları (EULA)",
+  "pro_link_privacy": "Gizlilik Politikası",
   "pro_free_count": "{n}/{limit} ücretsiz"
 }

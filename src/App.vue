@@ -35,6 +35,7 @@ import { useNowStore } from "@/stores/nowStore";
 import AppLayout from "@/components/layout/AppLayout.vue";
 import Modal from "@/components/ui/Modal.vue";
 import ProPaywall from "@/components/pro/ProPaywall.vue";
+import LegalModal from "@/components/pro/LegalModal.vue";
 import { useLicenseStore } from "@/stores/licenseStore";
 import { importFromSubly } from "@/services/exportClient";
 import { formatErrorForToast } from "@/utils/formatError";
@@ -487,4 +488,5 @@ if (typeof window !== "undefined") {
     </template>
   </Modal>
   <ProPaywall />
+  <LegalModal />
 </template>

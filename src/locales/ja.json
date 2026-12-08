@@ -756,5 +756,7 @@
   "pro_restore_done": "購入を復元しました。",
   "pro_restore_nothing": "復元する購入はありません。",
   "pro_terms_note": "サブスクリプションはストアのアカウントで解約するまで自動更新されます。買い切りは一度だけのお支払いです。",
+  "pro_link_terms": "利用規約（EULA）",
+  "pro_link_privacy": "プライバシーポリシー",
   "pro_free_count": "無料 {n}/{limit}"
 }

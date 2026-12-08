@@ -36,5 +36,9 @@ const isSubscription = computed(() => isPro.value && view.value.plan !== "lifeti
         </button>
       </template>
     </div>
+    <p class="flex gap-4 text-xs mt-3">
+      <button type="button" class="text-primary hover:underline" @click="license.legalDoc = 'terms'">{{ t("pro_link_terms") }}</button>
+      <button type="button" class="text-primary hover:underline" @click="license.legalDoc = 'privacy'">{{ t("pro_link_privacy") }}</button>
+    </p>
   </UiCard>
 </template>

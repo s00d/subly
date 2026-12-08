@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - People who bought Subly while it was paid keep Subly Pro forever: App Store and Mac App Store check the original purchase, Android checks data from an earlier version.
+- Terms of Use (new `TERMS.md`, also at https://s00d.github.io/subly/terms) and an updated Privacy Policy, opened from the Subly Pro paywall and the Pro card in Settings.
 
 ### Fixed
 

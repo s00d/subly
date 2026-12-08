@@ -36,6 +36,7 @@ const spaRoutes = [
   "hi/index.html",
   "tr/index.html",
   "privacy/index.html",
+  "terms/index.html",
   "changelog/index.html",
 ];
 

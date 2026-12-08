@@ -845,5 +845,7 @@
   "pro_restore_done": "Purchases restored.",
   "pro_restore_nothing": "No purchases to restore.",
   "pro_terms_note": "Subscriptions renew automatically until cancelled in your store account. The lifetime purchase is paid once.",
+  "pro_link_terms": "Terms of Use (EULA)",
+  "pro_link_privacy": "Privacy Policy",
   "pro_free_count": "{n} of {limit} free"
 }

@@ -13,7 +13,7 @@ import { formatErrorForToast } from "@/utils/formatError";
 const { t } = useI18n();
 const { toast } = useToast();
 const license = useLicenseStore();
-const { view, offers, offersLoading, busy, paywallOpen, paywallFeature, isPro } = storeToRefs(license);
+const { view, offers, offersLoading, busy, paywallOpen, paywallFeature, legalDoc, isPro } = storeToRefs(license);
 
 const FEATURES = ["unlimitedSubscriptions", "cloudSync", "aiInput", "telegram", "widgets"] as const;
 const PLAN_ORDER: ProPlan[] = ["yearly", "monthly", "lifetime"];
@@ -95,6 +95,11 @@ async function restore() {
         </button>
       </div>
       <p class="text-[11px] leading-snug text-text-muted">{{ t("pro_terms_note") }}</p>
+      <!-- App Store guideline 3.1.2: the purchase flow links the Terms of Use (EULA) and the privacy policy. -->
+      <p class="flex gap-4 text-xs">
+        <button type="button" class="text-primary hover:underline" @click="legalDoc = 'terms'">{{ t("pro_link_terms") }}</button>
+        <button type="button" class="text-primary hover:underline" @click="legalDoc = 'privacy'">{{ t("pro_link_privacy") }}</button>
+      </p>
     </div>
     <template #footer>
       <button :class="button({ intent: 'ghost', size: 'sm' })" :disabled="!!busy" @click="restore">

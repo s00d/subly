@@ -756,5 +756,7 @@
   "pro_restore_done": "Achats restaurés.",
   "pro_restore_nothing": "Aucun achat à restaurer.",
   "pro_terms_note": "Les abonnements se renouvellent automatiquement jusqu’à résiliation dans votre compte de la boutique. L’achat à vie est payé une seule fois.",
+  "pro_link_terms": "Conditions d'utilisation (CLUF)",
+  "pro_link_privacy": "Politique de confidentialité",
   "pro_free_count": "{n} sur {limit} gratuits"
 }

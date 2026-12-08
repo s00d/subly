@@ -3,6 +3,7 @@ import { docPageTitles } from "@/content/docMeta";
 import { homePathFor, SUPPORT_LOCALES } from "@/content/locales";
 import HomeView from "@/views/HomeView.vue";
 import PrivacyView from "@/views/PrivacyView.vue";
+import TermsView from "@/views/TermsView.vue";
 import ChangelogView from "@/views/ChangelogView.vue";
 
 const homeRoutes: RouteRecordRaw[] = SUPPORT_LOCALES.map((locale) => ({
@@ -21,6 +22,12 @@ export const router = createRouter({
       name: "privacy",
       component: PrivacyView,
       meta: { title: docPageTitles.privacy },
+    },
+    {
+      path: "/terms",
+      name: "terms",
+      component: TermsView,
+      meta: { title: docPageTitles.terms },
     },
     {
       path: "/changelog",

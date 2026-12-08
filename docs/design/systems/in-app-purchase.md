@@ -216,6 +216,7 @@ Reuse existing parts. No new tabs.
   - Hidden for `PaidPlatform`.
 - Paywall: the existing `Modal.vue` with the feature list, the same plan picker (a shared `ProPlanPicker.vue`, used by both), Buy, Restore, and the store's subscription terms text (required by both stores).
 - `commandClient.ts`: a `pro_required` error opens the paywall for that feature.
+- Terms of Use and Privacy Policy (App Store guideline 3.1.2): the paywall and the Pro card link to them; `LegalModal.vue` renders the repo's `TERMS.md` / `PRIVACY.md` in a modal over the paywall (`licenseStore.legalDoc`). The landing site serves the same files at `/terms` and `/privacy`.
 - Lock badges on the AI, Cloud Sync and Telegram settings sections. A "N of 4 free" hint on the Subscriptions page header for Free users.
 - i18n: new `pro_*` keys in all 12 locales. The Android widget strings are in `res/values*/strings.xml`.
 

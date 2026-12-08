@@ -47,6 +47,8 @@ export const useLicenseStore = defineStore("license", () => {
   const paywallOpen = ref(false);
   /** Feature that triggered the paywall (null = opened from Settings). */
   const paywallFeature = ref<ProFeature | null>(null);
+  /** Terms of Use / Privacy Policy shown in a modal (over the paywall when opened from it). */
+  const legalDoc = ref<"terms" | "privacy" | null>(null);
   let lastRefresh = 0;
   let started = false;
 
@@ -139,6 +141,7 @@ export const useLicenseStore = defineStore("license", () => {
     busy,
     paywallOpen,
     paywallFeature,
+    legalDoc,
     isPro,
     storeBuild,
     freeLimit,

@@ -756,5 +756,7 @@
   "pro_restore_done": "Compras restauradas.",
   "pro_restore_nothing": "No hay compras que restaurar.",
   "pro_terms_note": "Las suscripciones se renuevan automáticamente hasta que las canceles en tu cuenta de la tienda. La compra de por vida se paga una vez.",
+  "pro_link_terms": "Términos de uso (EULA)",
+  "pro_link_privacy": "Política de privacidad",
   "pro_free_count": "{n} de {limit} gratis"
 }

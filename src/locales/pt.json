@@ -756,5 +756,7 @@
   "pro_restore_done": "Compras restauradas.",
   "pro_restore_nothing": "Nenhuma compra para restaurar.",
   "pro_terms_note": "As assinaturas renovam automaticamente até serem canceladas na sua conta da loja. A compra vitalícia é paga uma vez.",
+  "pro_link_terms": "Termos de uso (EULA)",
+  "pro_link_privacy": "Política de privacidade",
   "pro_free_count": "{n} de {limit} grátis"
 }
