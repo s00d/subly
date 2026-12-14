@@ -7,7 +7,7 @@ const sharedUrls = {
   privacyUrl: "https://s00d.github.io/subly/privacy",
   changelogUrl: "https://s00d.github.io/subly/changelog",
   appStoreUrl: "https://apps.apple.com/app/subly-money-tracker/id6767137924",
-  donateUrl: "https://www.donationalerts.com/r/s00d88",
+  donateUrl: "https://dalink.to/s00d88",
   videoDesktopUrl:
     "https://github.com/s00d/subly/raw/main/store-assets/video/store-walkthrough-desktop-with-audio.mp4",
   videoMobileUrl:
