@@ -239,7 +239,7 @@ pnpm test:known-risks      # known persistence risks (expected to fail until fix
 
 ## Support
 
-If Subly saves you money, consider [buying it on the App Store](https://apps.apple.com/app/subly-money-tracker/id6767137924) or [donating](https://www.donationalerts.com/r/s00d88). Bug reports and ideas are welcome in [Issues](https://github.com/s00d/subly/issues).
+If Subly saves you money, consider [buying it on the App Store](https://apps.apple.com/app/subly-money-tracker/id6767137924) or [donating](https://dalink.to/s00d88). Bug reports and ideas are welcome in [Issues](https://github.com/s00d/subly/issues).
 
 ## License
 
