@@ -74,6 +74,7 @@ so **`project.pbxproj`** picks up **`MARKETING_VERSION`** / **`CURRENT_PROJECT_V
 6. Keep **`subly_iOS/Info.plist`** and **`ios-apple/SublyWidget/Info.plist`** in sync with the same semver/build.
 7. **`CHANGELOG.md`**.
 8. Rebuild **`pnpm tauri build`** / CI and upload to Connect.
+9. **Launch the exact store artifact on every platform before tagging, review or rollout** — see "Launch check before every store release" in [AGENTS.md](../../AGENTS.md). No launch, no release.
 
 ---
 

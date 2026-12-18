@@ -36,6 +36,26 @@ Optional widget JSON contract: `pnpm test:ios-widget`, `pnpm test:android-widget
 
 Optional known persistence risks: `pnpm test:known-risks` — see [docs/restart-risk-matrix.md](docs/restart-risk-matrix.md).
 
+## Launch check before every store release (mandatory)
+
+A green build proves only that it compiles. 1.1.1 shipped to Play with a crash on every launch
+(Tauri/tao bump, `ndk-context` registered twice) because nobody opened the Android build.
+
+Before tagging, submitting for review, or rolling out to any track (internal, alpha, production,
+TestFlight, App Review), **launch the exact artifact that goes to the store** on every platform
+in the release and confirm it reaches the Dashboard:
+
+| Platform | Artifact | How |
+|---|---|---|
+| Android | AAB from the CI run (`gh run download <run> -n android-aab`) | `bundletool build-apks --connected-device` + `install-apks` on an emulator, start `.MainActivity`, then `adb logcat -d` has no `SIGABRT` / `Abort message` / `FATAL EXCEPTION` and a screenshot shows the Dashboard |
+| iOS | build uploaded by CI | TestFlight on a device, or the same commit in the Simulator |
+| macOS | build uploaded by CI | TestFlight / run the `.app` |
+
+Also open a **cold start after a dependency bump** (Tauri, tao, wry, plugins, Kotlin, AGP): those
+change startup code no unit test covers. After a Play upload, read the pre-launch report (Console →
+Testing → Pre-launch report) before rolling out further. Any crash = stop, fix, rebuild; never ship
+"to see if it works".
+
 ## App Store Connect (`asc` CLI)
 
 Use [`asc`](https://github.com/rorkai/App-Store-Connect-CLI) (Homebrew, `asc version`) for App Store work instead of driving the web UI. Auth: API-key profile `MyKey` in the system keychain — check with `asc auth doctor`, never print or copy the key.
