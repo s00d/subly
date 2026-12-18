@@ -99,8 +99,6 @@ ureq = { version = "3", default-features = true }
 # Cargo unions features across the graph — `vendored` forces a self-built OpenSSL for Android ABIs.
 openssl-sys = { version = "0.9", features = ["vendored"] }
 jni = "0.21"
-# android-native-keyring-store reads the app Context from ndk-context; Tauri never initializes it.
-ndk-context = "0.1"
 # Google Play Billing (Subly Pro). Release candidate: pin the exact version.
 tauri-plugin-iap = "=0.10.0-rc.10"
 ureq = { version = "3", default-features = true }

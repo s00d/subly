@@ -13,7 +13,7 @@ class MainActivity : TauriActivity() {
     }
   }
 
-  /** Stores JVM + app Context for Rust (widget reload, keyring); see widget_snapshot.rs. */
+  /** Stores the JVM for Rust widget reloads; see widget_snapshot.rs. tao registers ndk-context. */
   private external fun nativeInitWidgetBridge(): Int
 
   override fun onCreate(savedInstanceState: Bundle?) {
@@ -21,7 +21,6 @@ class MainActivity : TauriActivity() {
     // No enableEdgeToEdge(): it calls Window.setStatusBarColor/setNavigationBarColor, which Play
     // flags as unsupported on Android 15. Edge-to-edge is enforced there anyway (targetSdk 36),
     // and the insets listener below keeps content inside the system bars.
-    // Before super.onCreate: Tauri setup may touch the keyring, which needs ndk-context.
     nativeInitWidgetBridge()
     super.onCreate(savedInstanceState)
     WidgetSnapshotNotifier.init(this)

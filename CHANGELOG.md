@@ -5,6 +5,12 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.2] - 2026-12-18
+
+### Fixed
+
+- **Android:** the app closed right after the splash screen on launch. Tauri 2.13 (tao 0.38) now registers the Android context itself, and the app registered it a second time, which aborted the process.
+
 ## [1.1.1] - 2026-12-07
 
 ### Added

@@ -501,39 +501,14 @@ mod android_impl {
         );
     }
 
-    /// The keyring store panics on first use ("android context was not initialized")
-    /// unless the application Context is registered with ndk-context.
-    fn init_ndk_context(env: &mut JNIEnv, activity: &JObject, vm: &JavaVM) {
-        static APP_CONTEXT: OnceLock<GlobalRef> = OnceLock::new();
-        if APP_CONTEXT.get().is_some() {
-            return;
-        }
-        let Ok(ctx) = env
-            .call_method(activity, "getApplicationContext", "()Landroid/content/Context;", &[])
-            .and_then(|v| v.l())
-        else {
-            let _ = env.exception_clear();
-            return;
-        };
-        let Ok(global) = env.new_global_ref(ctx) else {
-            return;
-        };
-        unsafe {
-            ndk_context::initialize_android_context(
-                vm.get_java_vm_pointer().cast(),
-                global.as_obj().as_raw().cast(),
-            );
-        }
-        let _ = APP_CONTEXT.set(global);
-    }
-
     #[no_mangle]
     pub extern "system" fn Java_com_s00d_subly_MainActivity_nativeInitWidgetBridge(
         mut env: JNIEnv,
-        this: JObject,
+        _this: JObject,
     ) -> jint {
+        // ndk-context (keyring) is registered by tao in WryActivity.onCreate; registering it
+        // here too aborts the app ("assertion failed: previous.is_none()").
         if let Ok(vm) = env.get_java_vm() {
-            init_ndk_context(&mut env, &this, &vm);
             let _ = JAVA_VM.set(vm);
         }
         match env.find_class("com/s00d/subly/widget/WidgetSnapshotNotifier") {
