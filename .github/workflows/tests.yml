@@ -50,6 +50,9 @@ jobs:
       - name: Frontend typecheck
         run: pnpm exec vue-tsc --noEmit
 
+      - name: Run frontend test suite
+        run: pnpm test:frontend
+
       - name: Install Linux system dependencies
         run: |
           sudo apt-get update

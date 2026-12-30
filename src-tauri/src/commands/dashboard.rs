@@ -567,13 +567,7 @@ fn build_dashboard_summary(data: &crate::AppDataDoc, today: chrono::NaiveDate) -
     let mut upcoming_subscriptions = active
         .iter()
         .filter_map(|s| {
-            let d = parse_date_ymd(&s.next_payment)?;
-            let d = if s.auto_renew && d < today {
-                crate::commands::subscriptions::first_cycle_date_on_or_after(d, s.cycle as u64, s.frequency as u64, today)?
-            } else {
-                d
-            };
-            Some((s, d))
+            crate::commands::subscriptions::effective_next_payment(s, today).map(|d| (s, d))
         })
         .filter(|(_, d)| *d >= today && *d <= today + chrono::Duration::days(30))
         .collect::<Vec<_>>();

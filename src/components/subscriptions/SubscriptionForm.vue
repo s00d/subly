@@ -93,7 +93,7 @@ function createDefaultForm(): Partial<Subscription> {
     logo: "",
     price: "0",
     currencyId: settings.value?.mainCurrencyId || "cur-2",
-    nextPayment: localYmd(),
+    nextPayment: "",
     startDate: localYmd(),
     cycle: 3,
     frequency: 1,
@@ -165,6 +165,8 @@ const credentialsTouched = ref(false);
 const isLoadingSavedCreds = ref(false);
 /** Set once the user picks a next-payment date by hand; disables auto-recalculation. */
 const nextPaymentTouched = ref(false);
+const isCalculatingNextPayment = ref(false);
+let nextPaymentSeq = 0;
 /** "Additional" disclosure (URL, tags, credentials, notes). */
 const showAdditional = ref(false);
 const formId = useId();
@@ -240,6 +242,8 @@ function applyPrefill(target: Partial<Subscription>, source: SubscriptionPrefill
 watch(
   () => props.show,
   (val) => {
+    nextPaymentSeq++;
+    isCalculatingNextPayment.value = false;
     if (!val) return;
     loadLookupData();
     clearSubscriptionZodDirty();
@@ -259,11 +263,13 @@ watch(
       if (props.prefill) {
         form.value = applyPrefill(form.value, props.prefill);
       }
+      if (!form.value.nextPayment) void onScheduleChange();
     }
     const f = form.value;
     showAdditional.value =
       hasAnySavedCredential.value || !!f.url?.trim() || !!f.notes?.trim() || (f.tags?.length ?? 0) > 0;
   },
+  { immediate: true },
 );
 
 const isEdit = computed(() => !!props.editSubscription);
@@ -293,36 +299,33 @@ const categoryOptions = computed<SelectOption[]>(() =>
   [...categories.value].sort((a, b) => a.sortOrder - b.sortOrder).map((c) => ({ value: c.id, label: c.name, icon: c.icon || undefined }))
 );
 
-/** Guards against out-of-order results when the user edits several schedule fields quickly. */
-let nextPaymentSeq = 0;
+async function onScheduleChange() {
+  if (nextPaymentTouched.value) return;
 
-/**
- * First cycle date on or after today (local), stepping from the start date.
- * ponytail: one IPC per cycle, capped at 400 steps (~33 years monthly, ~1 year daily).
- * Upgrade path: expose backend `first_cycle_date_on_or_after` as a command and call it once.
- */
-async function calculateNextPayment() {
-  const { startDate, cycle, frequency } = form.value;
-  if (!startDate || !cycle || !frequency || Number(frequency) < 1) return;
+  // Invalidate any older request, even if the current inputs are incomplete.
   const seq = ++nextPaymentSeq;
-  const today = localYmd();
-  let next = startDate;
+  isCalculatingNextPayment.value = false;
+  const { startDate, cycle, frequency } = form.value;
+  const count = Number(frequency);
+  if (!startDate || !cycle || !Number.isInteger(count) || count < 1) return;
+
+  isCalculatingNextPayment.value = true;
   try {
-    for (let i = 0; next < today && i < 400; i++) {
-      next = await getNextCycleDateBackend(next, Number(cycle), Number(frequency));
-      if (seq !== nextPaymentSeq) return;
-    }
+    const next = await getNextCycleDateBackend(startDate, Number(cycle), count, localYmd());
+    if (seq === nextPaymentSeq) form.value.nextPayment = next;
   } catch (e) {
+    if (seq === nextPaymentSeq) form.value.nextPayment = "";
     console.warn("Next payment recalculation failed:", e);
-    return;
+  } finally {
+    if (seq === nextPaymentSeq) isCalculatingNextPayment.value = false;
   }
-  if (seq !== nextPaymentSeq || nextPaymentTouched.value || next < today) return;
-  form.value.nextPayment = next;
 }
 
-/** Called from start date / cycle / frequency inputs (user edits only, not form loads). */
-function onScheduleChange() {
-  if (!nextPaymentTouched.value) void calculateNextPayment();
+function onNextPaymentChange(value: string) {
+  nextPaymentSeq++;
+  isCalculatingNextPayment.value = false;
+  nextPaymentTouched.value = true;
+  form.value.nextPayment = value;
 }
 
 async function applyDomainIcon() {
@@ -344,6 +347,7 @@ async function applyDomainIcon() {
 }
 
 async function handleSubmit() {
+  if (isCalculatingNextPayment.value) return;
   if (!validateSubscriptionStrict()) {
     toast(t("fill_required_fields"), "error");
     return;
@@ -523,7 +527,7 @@ function loadLookupData() {
         <div class="flex-1 min-w-0">
           <AppDatePicker
             :modelValue="form.nextPayment!"
-            @update:modelValue="(v) => { form.nextPayment = v; nextPaymentTouched = true; }"
+            @update:modelValue="onNextPaymentChange"
             :label="t('next_payment') + ' *'"
             :error="subErrors.nextPayment"
           />
@@ -684,7 +688,7 @@ function loadLookupData() {
         <button type="button" :class="button({ intent: 'ghost' })" @click="emit('close')">
           {{ t('cancel') }}
         </button>
-        <button type="submit" :form="formId" :class="button({ intent: 'primary' })">
+        <button type="submit" :form="formId" :disabled="isCalculatingNextPayment" :class="button({ intent: 'primary' })">
           {{ t('save') }}
         </button>
       </div>

@@ -8,6 +8,7 @@
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview",
     "tauri": "tauri",
+    "test:frontend": "vitest run",
     "test:backend": "cargo test --manifest-path src-tauri/Cargo.toml --lib",
     "test:restart-smoke": "cargo test --manifest-path src-tauri/Cargo.toml restart_smoke_ --lib",
     "test:known-risks": "cargo test --manifest-path src-tauri/Cargo.toml --lib -- --ignored",
@@ -47,8 +48,11 @@
   "devDependencies": {
     "@tauri-apps/cli": "^2.13.0",
     "@vitejs/plugin-vue": "^6.0.6",
+    "@vue/test-utils": "~2.4.11",
+    "happy-dom": "^21.0.4",
     "typescript": "~5.9.3",
     "vite": "^8.0.12",
+    "vitest": "^4.1.12",
     "vue-tsc": "^3.2.8"
   },
   "packageManager": "pnpm@9.15.9"

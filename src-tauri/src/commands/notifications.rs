@@ -1,11 +1,12 @@
-use chrono::{Local, NaiveDate, Timelike};
+use chrono::{Local, Timelike};
 #[cfg(any(target_os = "android", target_os = "ios"))]
-use chrono::{LocalResult, TimeZone};
+use chrono::{LocalResult, NaiveDate, TimeZone};
 use tauri::State;
 use tauri::Emitter;
 use tauri_plugin_notification::NotificationExt;
 #[cfg(any(target_os = "android", target_os = "ios"))]
 use tauri_plugin_notification::Schedule;
+use crate::commands::subscriptions::effective_next_payment;
 use crate::models::AppConfigDoc;
 use crate::AppState;
 use crate::state::{AppStateInner, EntityTable};
@@ -286,21 +287,6 @@ fn notification_schedule_allows_now(settings: &NotificationSettingsDto) -> bool 
         "custom" => i64::from(hour) >= settings.notification_custom_hour.clamp(0, 23),
         _ => true,
     }
-}
-
-/// Payment date reminders target. Auto-renewing subscriptions are not advanced in storage, so a
-/// past `next_payment` is projected forward to the next cycle (on the fly, nothing is persisted).
-fn effective_next_payment(sub: &crate::models::SubscriptionDoc, today: NaiveDate) -> Option<NaiveDate> {
-    let stored = NaiveDate::parse_from_str(&sub.next_payment, "%Y-%m-%d").ok()?;
-    if sub.auto_renew && stored < today {
-        return crate::commands::subscriptions::first_cycle_date_on_or_after(
-            stored,
-            u64::from(sub.cycle),
-            u64::from(sub.frequency),
-            today,
-        );
-    }
-    Some(stored)
 }
 
 /// Non-recurring mode marker for the overdue reminder; distinct from the upcoming marker
@@ -944,6 +930,7 @@ mod tests {
 
     fn monthly_sub(next_payment: &str, auto_renew: bool) -> crate::models::SubscriptionDoc {
         let mut sub = crate::test_support::doc_with_restart_sensitive_fields().unwrap().subscriptions[0].clone();
+        sub.start_date = "2026-01-30".into();
         sub.next_payment = next_payment.into();
         sub.cycle = 3;
         sub.frequency = 1;
@@ -961,6 +948,10 @@ mod tests {
         assert_eq!(effective_next_payment(&sub, ymd("2026-03-01")), Some(ymd("2026-03-30")));
         // Due today stays today.
         assert_eq!(effective_next_payment(&sub, ymd("2026-01-30")), Some(ymd("2026-01-30")));
+
+        let sub = monthly_sub("2026-02-28", true);
+        assert_eq!(effective_next_payment(&sub, ymd("2026-02-28")), Some(ymd("2026-02-28")));
+        assert_eq!(effective_next_payment(&sub, ymd("2026-03-01")), Some(ymd("2026-03-30")));
     }
 
     #[test]

@@ -20,8 +20,13 @@ export async function listSubscriptionsFiltered(filter: SubscriptionFilter): Pro
   return callCommand("list_subscriptions_page", { request: filter });
 }
 
-export async function getNextCycleDate(date: string, cycle: number, frequency: number): Promise<string> {
-  return callCommand("subscriptions_next_cycle_date", { date, cycle, frequency });
+export async function getNextCycleDate(
+  date: string,
+  cycle: number,
+  frequency: number,
+  onOrAfter?: string,
+): Promise<string> {
+  return callCommand("subscriptions_next_cycle_date", { date, cycle, frequency, onOrAfter });
 }
 
 export async function getPaymentDatesInMonth(year: number, month: number): Promise<Record<string, number[]>> {
@@ -73,7 +78,7 @@ export async function insertPaymentRecord(subId: string, paymentRecord: import("
 }
 
 /**
- * One atomic backend step: payment record + linked expense + next payment advanced one cycle.
+ * Records the payment, advances past the settled cycle, and creates a linked expense.
  * Omitted `date` = today (local), `amount` = subscription price.
  */
 export async function recordSubscriptionPayment(
